@@ -15,6 +15,19 @@ Open https://localhost:8443 (a self-signed certificate is generated in `data/tls
 - A control counts toward coverage only when status = implemented AND evidence is within its cadence.
 - Evidence files live in `data/evidence/`. Back up `data/` (it is gitignored).
 
+## Demo data and screenshots
+
+```bash
+python -m app.demo                                   # fills an EMPTY database with fake users, evidence and acknowledgements
+GRC_ALLOW_HTTP=1 GRC_REQUIRE_MFA=0 python -m app.serve   # local exploration only
+```
+
+Log in as `avery.admin`, `morgan.eng`, `sam.auditor` and others with the shared demo password `demo-password-123`. Everything is invented (example.com addresses), dates are relative to today, and the command refuses to run if any user already exists. Never use it on a database you care about.
+
+![Dashboard](docs/screenshots/dashboard.png)
+![Policies](docs/screenshots/policies.png)
+![Audit log](docs/screenshots/audit-log.png)
+
 ## HTTPS
 `python -m app.serve` always serves TLS (1.2+), sets `Secure` + `__Host-` session cookies and HSTS. Running `uvicorn app.main:app`
 directly is refused on purpose.

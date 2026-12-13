@@ -121,3 +121,17 @@ def test_old_databases_are_upgraded_in_place(tmp_path, monkeypatch):
     assert {"policy_acks", "reminder_log", "recovery_codes", "audit_log"} <= {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     assert acks.ack_rows(con)                                                               # legacy rows still compute
     dbmod.init()                                                                            # and re-running is harmless
+
+
+# ---------- demo data ----------
+
+def test_demo_data_loads_once_and_audit_chain_verifies():
+    from app import audit, demo
+    demo.main()
+    c = dbmod.connect()
+    assert c.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 6
+    states = {r["state"] for r in __import__("app.main", fromlist=["x"]).all_controls(c)}
+    assert {"current", "due_soon", "stale", "no_evidence", "planned"} <= states
+    assert audit.verify(c)[0]
+    with pytest.raises(SystemExit):
+        demo.main()                                   # refuses a non-empty database
