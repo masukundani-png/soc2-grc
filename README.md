@@ -116,3 +116,12 @@ CLI user creation and password resets are logged as `cli:<os user>`. Passwords a
 
 - Not included: SSO/SAML, WebAuthn/passkeys, and retention or archiving of old log entries.
 - Requirement titles are paraphrases; verify against the official AICPA Trust Services Criteria.
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
+The suite runs against a throwaway database (`GRC_DATA_DIR` is pointed at a temp directory), so it never touches `data/`. It covers the role matrix, session invalidation, CSRF and header hardening, TOTP (including the RFC 6238 vectors), the hash-chained audit log, acknowledgement deadlines at their exact boundaries, reminder cadence and failure handling (plus one real SMTP conversation against a local sink), the TLS launcher, and schema upgrades of old databases. CI runs it on every push.

@@ -1,7 +1,8 @@
+import os
 import sqlite3
 from pathlib import Path
 
-DATA = Path(__file__).resolve().parent.parent / "data"
+DATA = Path(os.environ.get("GRC_DATA_DIR") or Path(__file__).resolve().parent.parent / "data")
 DB_PATH = DATA / "grc.db"
 EVIDENCE_DIR = DATA / "evidence"
 
