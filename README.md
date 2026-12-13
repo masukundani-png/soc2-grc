@@ -1,5 +1,7 @@
 # Small GRC (SOC 2)
 
+> **Disclaimer.** This is a portfolio and learning project, not a certified or audited compliance product. Using it does not make an organisation SOC 2 compliant, and it is not legal, audit or security advice. The Trust Services Criteria titles in the seed data are short paraphrases for navigation, not the AICPA's official wording; consult the official criteria and your auditor. The project is not affiliated with or endorsed by the AICPA. The demo data (`python -m app.demo`) is entirely fictional and uses a publicly known password. It has had no independent security review, so run it only locally or on a trusted network. Provided "as is" under the MIT license, without warranty.
+
 Local FastAPI + SQLite app: requirements -> controls -> evidence, plus risks and policies.
 
     python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
@@ -138,3 +140,7 @@ pytest
 ```
 
 The suite runs against a throwaway database (`GRC_DATA_DIR` is pointed at a temp directory), so it never touches `data/`. It covers the role matrix, session invalidation, CSRF and header hardening, TOTP (including the RFC 6238 vectors), the hash-chained audit log, acknowledgement deadlines at their exact boundaries, reminder cadence and failure handling (plus one real SMTP conversation against a local sink), the TLS launcher, and schema upgrades of old databases. CI runs it on every push.
+
+## License
+
+[MIT](LICENSE)
