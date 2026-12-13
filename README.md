@@ -2,7 +2,26 @@
 
 > **Disclaimer.** This is a portfolio and learning project, not a certified or audited compliance product. Using it does not make an organisation SOC 2 compliant, and it is not legal, audit or security advice. The Trust Services Criteria titles in the seed data are short paraphrases for navigation, not the AICPA's official wording; consult the official criteria and your auditor. The project is not affiliated with or endorsed by the AICPA. The demo data (`python -m app.demo`) is entirely fictional and uses a publicly known password. It has had no independent security review, so run it only locally or on a trusted network. Provided "as is" under the MIT license, without warranty.
 
-Local FastAPI + SQLite app: requirements -> controls -> evidence, plus risks and policies.
+A small, self-hosted GRC tool for a SOC 2 programme: Trust Services Criteria -> controls -> evidence, plus a risk register, policies with acknowledgement tracking, and email reminders. FastAPI, server-rendered Jinja templates and SQLite, with no JavaScript build and few dependencies. It is meant to be read: the whole app is a few thousand lines.
+
+![Dashboard](docs/screenshots/dashboard.png)
+
+## Design decisions
+
+- **"Covered" has to be earned.** A criterion counts as covered only when a mapped control is implemented *and* has evidence inside its collection cadence. Marking a control "done" is not enough, so the dashboard percentage goes down when evidence goes stale.
+- **The audit log is tamper-evident, not just a table.** Every change writes a row in the same transaction as the change itself, chained with SHA-256 to the previous row, and SQLite triggers refuse updates and deletes. `python -m app.audit verify` re-walks the chain. Known limit: deleting the newest rows cannot be detected unless you record the head hash somewhere else.
+- **Least privilege by role.** Admins manage everything, control owners can add evidence only to controls they own, and auditors get read-only access plus the audit log and exports.
+- **Secure by default, not by configuration.** The app will not start without an explicit transport mode: TLS (self-signed generated for you, or your own certificate), behind a loopback-only reverse proxy, or an opt-in plain-HTTP dev mode. Cookies are `Secure`, `HttpOnly` and `SameSite=Strict`, with a strict CSP, and state-changing requests are checked against the origin.
+- **MFA without a dependency.** TOTP (RFC 6238) is implemented on the standard library and tested against the RFC vectors. Codes cannot be replayed, secrets are encrypted at rest, recovery codes are single-use and stored hashed, and an admin reset ends the user's sessions. MFA is required for everyone unless you opt out.
+- **Acknowledgements are evidence, so they are append-only.** An acknowledgement counts only for the policy version that was acknowledged, so bumping the version asks everyone again. The deadline clock starts when the app opens the window (or when a user joins), not at a back-dated approval date, so editing a policy can never make everyone instantly overdue.
+- **Reminders are cautious.** They only cover overdue items, run as a dry run unless you pass `--send`, send at most four per overdue episode, and take a lock so two runs cannot double-send. A mail outage is logged and retried without using up the cap. Email addresses are kept out of the audit and reminder logs.
+- **Boring storage.** One SQLite file plus an evidence folder under `data/`; back up that directory and you have everything. Spreadsheet exports neutralise formula injection.
+
+## Limits
+
+Single-instance, single-tenant, no SSO, and the login throttle is in memory (it resets on restart). It has not had an independent security review. See the disclaimer above.
+
+## Quick start
 
     python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
     .venv/bin/python -m app.serve
