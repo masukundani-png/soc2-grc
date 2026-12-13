@@ -11,6 +11,7 @@ from pathlib import Path
 
 from urllib.parse import urlparse
 
+from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
@@ -29,18 +30,19 @@ SECURE = TRANSPORT != "http-dev"
 REQUIRE_MFA = os.environ.get("GRC_REQUIRE_MFA", "1") != "0"
 MFA_PENDING_SECONDS = 300
 
-app = FastAPI(title="Small GRC", docs_url=None, redoc_url=None, openapi_url=None)
+@asynccontextmanager
+async def lifespan(_app):
+    init()
+    seed.main()
+    yield
+
+
+app = FastAPI(title="Small GRC", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
 app.add_middleware(SessionMiddleware, secret_key=auth.secret_key(),
                    session_cookie="__Host-grc_session" if SECURE else "grc_session",  # __Host- needs Secure+Path=/
                    same_site="strict", https_only=SECURE, max_age=8 * 3600)
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 DUE_SOON_DAYS = 14
-
-
-@app.on_event("startup")
-def _startup():
-    init()
-    seed.main()
 
 
 def db():
