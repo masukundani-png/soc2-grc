@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% from "_macros.html" import badge %}
+{% block body %}
+<h1>Risk register</h1>
+<div class="card"><div class="heat">
+<div class="ax"></div>{% for i in range(1,6) %}<div class="ax">Impact {{ i }}</div>{% endfor %}
+{% for l in range(5,0,-1) %}<div class="ax">Likelihood {{ l }}</div>{% for i in range(1,6) %}{% set s=l*i %}<div class="h-{{ 'high' if s>=15 else 'medium' if s>=8 else 'low' }}" title="{% for r in grid[(l,i)] %}{{ r.title }}; {% endfor %}">{{ grid[(l,i)]|length or '' }}</div>{% endfor %}{% endfor %}
+</div><p class="small mut">Open risks only. Score = likelihood × impact (high ≥15, medium ≥8).</p></div>
+
+<table><tr><th>Risk</th><th>Score</th><th>Treatment</th><th>Controls (healthy / total)</th><th>Review</th><th></th></tr>
+{% for r in risks %}<tr style="{{ '' if r.status=='open' else 'opacity:.5' }}"><td>{{ r.title }}<div class="small mut">{{ r.owner }}</div></td>
+<td><span class="badge b-{{ r.level }}">{{ r.score }}</span></td><td>{{ r.treatment }}</td>
+<td class="small">{{ r.healthy }} / {{ r.controls|length }} — {% for c in r.controls %}<a href="/controls/{{ c.id }}">{{ c.code }}</a>{{ ', ' if not loop.last }}{% endfor %}</td>
+<td class="small">{{ r.review_date or '—' }}{% if r.overdue_review %} <span class="badge b-high">overdue</span>{% endif %}</td>
+<td>{% if user.role == 'admin' %}<form class="inline" method="post" action="/risks/{{ r.id }}/status"><input type="hidden" name="status" value="{{ 'closed' if r.status=='open' else 'open' }}"><button class="ghost">{{ 'Close' if r.status=='open' else 'Reopen' }}</button></form>{% endif %}</td></tr>{% endfor %}</table>
+
+{% if user.role == 'admin' %}<h2>Add risk</h2>
+<form class="card" method="post" action="/risks">
+<label>Title</label><input name="title" required>
+<div class="row"><div><label>Likelihood (1–5)</label><input type="number" name="likelihood" min="1" max="5" value="3" required></div>
+<div><label>Impact (1–5)</label><input type="number" name="impact" min="1" max="5" value="3" required></div>
+<div><label>Treatment</label><select name="treatment"><option>mitigate</option><option>accept</option><option>transfer</option><option>avoid</option></select></div>
+<div><label>Owner</label><input name="owner"></div><div><label>Next review</label><input type="date" name="review_date"></div></div>
+<label>Description</label><textarea name="description" rows="2"></textarea>
+<label>Mitigating controls</label><div class="checks">{% for c in controls %}<label><input type="checkbox" name="control" value="{{ c.id }}"> {{ c.code }} {{ c.title }}</label>{% endfor %}</div>
+<p><button>Add risk</button></p></form>
+{% endif %}
+{% endblock %}

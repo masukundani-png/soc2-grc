@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Audit log</h1>
+<div class="card" style="border-color:{{ 'var(--ok)' if verified else 'var(--bad)' }}">
+{% if verified %}<b style="color:var(--ok)">Chain verified</b> — {{ checked }} entries, none missing or modified.
+{% else %}<b style="color:var(--bad)">Integrity check FAILED</b> — {{ problem }}. Investigate before relying on this log.{% endif %}
+<div class="small mut" style="word-break:break-all">Head hash: <code>{{ head }}</code> — record this somewhere outside the database periodically; it is the only way to detect removal of the newest entries.</div></div>
+
+<form class="card" method="get" action="/audit"><div class="row">
+<div><label>Actor</label><select name="actor"><option value="">any</option>{% for a in opts.actors %}<option {{ 'selected' if a==f.actor }}>{{ a }}</option>{% endfor %}</select></div>
+<div><label>Entity</label><select name="etype"><option value="">any</option>{% for a in opts.etypes %}<option {{ 'selected' if a==f.etype }}>{{ a }}</option>{% endfor %}</select></div>
+<div><label>Action</label><select name="action"><option value="">any</option>{% for a in opts.actions %}<option {{ 'selected' if a==f.action }}>{{ a }}</option>{% endfor %}</select></div>
+<div><label>From (UTC)</label><input type="date" name="date_from" value="{{ f.date_from }}"></div>
+<div><label>To (UTC)</label><input type="date" name="date_to" value="{{ f.date_to }}"></div>
+<div><label>Summary contains</label><input name="q" value="{{ f.q }}"></div></div>
+<p><button>Filter</button> <a href="/audit" class="small">reset</a> · <a class="small" href="/audit.csv{{ '?' ~ qs if qs }}">Export these {{ total }} entries (CSV)</a></p></form>
+
+<table><tr><th>#</th><th>Time (UTC)</th><th>Actor</th><th>Action</th><th>What</th></tr>
+{% for r in rows %}<tr><td class="mut small">{{ r.id }}</td><td class="small" style="white-space:nowrap">{{ r.ts.replace('T',' ').replace('+00:00','') }}</td>
+<td>{{ r.actor }}<div class="mut small">{{ r.ip }}</div></td>
+<td><span class="badge {{ 'b-high' if r.action in ('login_failed','login_blocked') else 'b-planned' }}">{{ r.action }}</span><div class="mut small">{{ r.entity_type }}{{ ' #' ~ r.entity_id if r.entity_id }}</div></td>
+<td>{{ r.summary }}
+{% if r.body.changes %}<details class="small"><summary>changes</summary><table style="margin-top:6px">{% for k, v in r.body.changes.items() %}<tr><td>{{ k }}</td><td class="mut">{{ v[0] if v[0] is not none else '—' }}</td><td>→ {{ v[1] if v[1] is not none else '—' }}</td></tr>{% endfor %}</table></details>{% endif %}
+{% if r.body.detail %}<details class="small"><summary>details</summary><table style="margin-top:6px">{% for k, v in r.body.detail.items() %}<tr><td>{{ k }}</td><td>{{ v if v is not none else '—' }}</td></tr>{% endfor %}</table></details>{% endif %}</td></tr>
+{% else %}<tr><td colspan="5" class="mut">No entries match.</td></tr>{% endfor %}</table>
+<p class="small">Page {{ page }} of {{ pages }}
+{% if page > 1 %} · <a href="/audit?{{ qs ~ '&' if qs }}page={{ page - 1 }}">newer</a>{% endif %}
+{% if page < pages %} · <a href="/audit?{{ qs ~ '&' if qs }}page={{ page + 1 }}">older</a>{% endif %}</p>
+{% endblock %}

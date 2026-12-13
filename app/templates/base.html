@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Small GRC{% endblock %}</title>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--ink:#1d1d1b;--mut:#6b6b66;--line:#e2e1dc;--ok:#1a7f4b;--warn:#b26a00;--bad:#b3261e;--info:#2a5db0}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+nav{display:flex;gap:20px;padding:12px 28px;background:var(--card);border-bottom:1px solid var(--line);align-items:center}
+nav b{margin-right:12px}nav a{color:var(--mut);text-decoration:none}nav a:hover{color:var(--ink)}
+main{max-width:1240px;margin:24px auto;padding:0 28px}
+h1{font-size:22px;margin:0 0 16px}h2{font-size:16px;margin:28px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:16px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.stat b{display:block;font-size:28px}.stat span{color:var(--mut);font-size:13px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);background:#fafaf8}
+tr:last-child td{border-bottom:0}
+.badge{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;border:1px solid}
+.b-current,.b-covered,.b-low{color:var(--ok);border-color:var(--ok)}
+.b-due_soon,.b-medium,.b-stale,.b-no_evidence{color:var(--warn);border-color:var(--warn)}
+.b-gap,.b-no_control,.b-high,.b-unowned{color:var(--bad);border-color:var(--bad)}
+.b-acknowledged{color:var(--ok);border-color:var(--ok)}.b-pending{color:var(--warn);border-color:var(--warn)}.b-overdue{color:var(--bad);border-color:var(--bad)}
+.b-planned,.b-out{color:var(--mut);border-color:var(--line)}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+form.inline{display:inline}label{display:block;font-size:12px;color:var(--mut);margin-top:10px}
+input,select,textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;width:100%;background:#fff}
+button{font:inherit;padding:6px 14px;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+.row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.mut{color:var(--mut)}.small{font-size:13px}a{color:var(--info)}
+.heat{display:grid;grid-template-columns:auto repeat(5,64px);gap:3px;align-items:center;width:max-content}
+.heat div{height:46px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-size:12px;text-align:center}
+.heat .ax{height:auto;color:var(--mut);font-size:12px}
+.h-low{background:#e3f1e8}.h-medium{background:#fbeccc}.h-high{background:#f5d0cc}
+.checks{columns:2;font-size:13px}.checks label{display:block;margin:0;color:var(--ink)}.checks input{width:auto}
+ul.plain{margin:0;padding-left:18px}
+.scroll{overflow-x:auto}.pol input{padding:4px 6px;font-size:13px}.pol input[name=title]{min-width:200px}
+.pol th,.pol td{padding:6px}.pol input[name=title]{min-width:190px}.pol input[name=owner]{width:78px}.pol input[name=version]{width:56px}.pol input[type=date]{width:128px;padding-right:2px}.pol input[name=link]{width:110px}.pol td{white-space:nowrap}.pol td.wrap{white-space:normal;min-width:88px}.pol a.open{display:block;font-size:12px}
+</style></head><body>
+<nav><b>Small GRC · SOC 2</b>
+{% if user %}<a href="/">Dashboard</a><a href="/requirements">Requirements</a><a href="/controls">Controls</a>
+<a href="/risks">Risks</a><a href="/policies">Policies{% if ack_todo %} <span class="badge b-pending">{{ ack_todo }}</span>{% endif %}</a>{% if user.role == 'admin' %}<a href="/users">Users</a><a href="/reminders">Reminders</a>{% endif %}{% if user.role in ('admin','auditor') %}<a href="/audit">Audit log</a>{% endif %}
+<a href="/export.csv" style="margin-left:auto">Audit export (CSV)</a>
+<a href="/account">{{ user.username }} <span class="badge b-planned">{{ user.role }}</span></a>
+<form class="inline" method="post" action="/logout"><button class="ghost">Log out</button></form>{% endif %}</nav>
+<main>{% if user and mfa_required and not user.totp_enabled %}<div class="card" style="border-color:var(--warn)"><b>Action required:</b> set up multi-factor authentication to use the app.</div>{% endif %}{% block body %}{% endblock %}</main></body></html>

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Account</h1>
+<p>Signed in as <b>{{ user.username }}</b> ({{ user.role }}).</p>
+{% if msg %}<p style="color:var(--ok)">{{ msg }}</p>{% endif %}{% if error %}<p style="color:var(--bad)">{{ error }}</p>{% endif %}
+<div class="card" style="max-width:420px">Multi-factor authentication: {% if user.totp_enabled %}<b style="color:var(--ok)">on</b>{% else %}<b style="color:var(--bad)">off</b>{% endif %} · <a href="/account/mfa">manage</a></div>
+<form class="card" method="post" action="/account/email" style="max-width:420px"><h2 style="margin-top:0">Email address</h2>
+<p class="small mut">Used only for policy-acknowledgement reminders. Never shown to other users.</p>
+<input type="email" name="email" value="{{ user.email or '' }}" maxlength="254" placeholder="you@example.com"><p><button class="ghost">Save</button></p></form>
+<form class="card" method="post" action="/account/password" style="max-width:420px"><h2 style="margin-top:0">Change password</h2>
+<label>Current password</label><input type="password" name="current" autocomplete="current-password" required>
+<label>New password (12+ characters)</label><input type="password" name="new" autocomplete="new-password" minlength="12" required>
+<label>Repeat new password</label><input type="password" name="confirm" autocomplete="new-password" minlength="12" required>
+<p><button>Change password</button></p></form>
+{% endblock %}

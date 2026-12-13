@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% from "_macros.html" import badge %}
+{% block body %}
+<p class="small"><a href="/controls">← Controls</a></p>
+<h1>{{ c.code }} · {{ c.title }} {{ badge(c.state) }}</h1>
+<p class="mut small">{% if c.due %}Next evidence due {{ c.due }}.{% elif c.state == 'planned' %}Mark as implemented to start counting toward coverage.{% else %}No evidence yet.{% endif %}</p>
+
+{% if user.role == 'admin' %}<form class="card" method="post" action="/controls/{{ c.id }}">
+<div class="row"><div style="grid-column:span 2"><label>Title</label><input name="title" value="{{ c.title }}" required></div>
+<div><label>Owner</label><input name="owner" value="{{ c.owner }}" list="userlist" autocomplete="off"><datalist id="userlist">{% for u in users %}<option value="{{ u.username }}">{% endfor %}</datalist></div>
+<div><label>Cadence (days)</label><input type="number" name="frequency_days" value="{{ c.frequency_days }}" min="1"></div>
+<div><label>Status</label><select name="status"><option value="planned" {{ 'selected' if c.status=='planned' }}>planned</option><option value="implemented" {{ 'selected' if c.status=='implemented' }}>implemented</option></select></div></div>
+<label>Description</label><textarea name="description" rows="2">{{ c.description }}</textarea>
+<label>Satisfies requirements</label>
+<div class="checks">{% for r in reqs %}<label><input type="checkbox" name="req" value="{{ r.id }}" {{ 'checked' if r.id in mapped }}> {{ r.ref }} {{ r.title }}{{ '' if r.in_scope else ' (out of scope)' }}</label>{% endfor %}</div>
+<p><button>Save</button></p></form>{% else %}<div class="card small"><b>Owner:</b> {{ c.owner or '—' }} · <b>Cadence:</b> {{ c.frequency_days }} days · <b>Status:</b> {{ c.status }}<p>{{ c.description }}</p>
+<b>Satisfies:</b> {% for r in reqs if r.id in mapped %}{{ r.ref }}{{ ', ' if not loop.last }}{% else %}<span class="mut">none</span>{% endfor %}</div>{% endif %}
+
+<h2>Evidence</h2>
+<table><tr><th>Collected</th><th>Item</th><th>Note</th><th>By</th></tr>
+{% for e in evidence %}<tr><td>{{ e.collected_at }}</td>
+<td>{% if e.stored_path %}<a href="/evidence/{{ e.id }}/download">{{ e.filename }}</a>{% endif %}{% if e.link %}{% if e.link.startswith(('http://','https://')) %}<a href="{{ e.link }}" rel="noopener noreferrer">{{ e.link }}</a>{% else %}{{ e.link }}{% endif %}{% endif %}</td>
+<td>{{ e.note }}</td><td>{{ e.uploaded_by }}</td></tr>{% else %}<tr><td colspan="4" class="mut">No evidence yet.</td></tr>{% endfor %}</table>
+{% if can_evidence %}<form class="card" method="post" action="/controls/{{ c.id }}/evidence" enctype="multipart/form-data" style="margin-top:14px">
+<div class="row"><div><label>File</label><input type="file" name="file"></div>
+<div><label>or link</label><input name="link" placeholder="https://…"></div>
+<div><label>Collected on</label><input type="date" name="collected_at" value="{{ today }}"></div>
+</div>
+<label>Note (what period / what this shows)</label><input name="note">
+<p><button>Add evidence</button></p></form>{% endif %}
+
+{% if risks %}<h2>Mitigates risks</h2><ul class="plain">{% for r in risks %}<li>{{ r.title }}</li>{% endfor %}</ul>{% endif %}
+{% endblock %}

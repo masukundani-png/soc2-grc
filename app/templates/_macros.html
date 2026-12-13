@@ -1,0 +1,1 @@
+{% macro badge(state) %}<span class="badge b-{{ state }}">{{ {'no_evidence':'no evidence','due_soon':'due soon','no_control':'no control'}.get(state, state) }}</span>{% endmacro %}

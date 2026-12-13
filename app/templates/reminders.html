@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% from "_macros.html" import badge %}
+{% block body %}
+<h1>Reminders</h1>
+{% if error %}<p style="color:var(--bad)">{{ error }}</p>{% endif %}
+{% if result %}<p style="color:var(--ok)">Run finished: {{ result.sent }} reminder(s) and {{ result.digests }} digest(s) sent{% if result.failed %}, <b style="color:var(--bad)">{{ result.failed }} failed</b> (see the log){% endif %}.</p>{% endif %}
+
+<div class="card">
+<b>Email delivery:</b> {% if problems %}<span class="badge b-high">not configured</span>
+<ul class="plain small">{% for x in problems %}<li>{{ x }}</li>{% endfor %}</ul>
+<p class="small mut">Set the <code>GRC_SMTP_*</code> and <code>GRC_MAIL_FROM</code> environment variables (see README), then restart.</p>
+{% else %}<span class="badge b-current">ready</span> <span class="small mut">via {{ host }}{% if base_url %} · links point to {{ base_url }}{% else %} · set GRC_BASE_URL to include links{% endif %}</span>{% endif %}
+<p class="small mut" style="margin-bottom:0">Only <b>overdue</b> acknowledgements are reminded: each person at most every {{ every }} days, up to {{ maxn }} times per overdue item. Admins with an email address get a digest every {{ digest_days }} days while anything is overdue.</p></div>
+
+<h2>If a run happened now ({{ p.today }})</h2>
+<div class="card">
+{% if not p.overdue %}<span class="mut">Nothing is overdue.</span>{% else %}
+<table><tr><th>Person</th><th>Overdue</th><th>What happens</th></tr>
+{% for x in p.people %}<tr><td>{{ x.user.username }}</td>
+<td class="small">{% for i in x['items'] %}{{ i.policy.title }} <span class="mut">(due {{ i.due }}, {{ i.sent_count }} sent)</span>{{ '; ' if not loop.last }}{% endfor %}</td>
+<td>{% if x.status == 'due' %}<span class="badge b-pending">email due</span>
+{% elif x.status == 'no_email' %}<span class="badge b-unowned">no email address</span>
+{% elif x.status == 'exhausted' %}<span class="badge b-overdue">reminders used up</span>
+{% else %}<span class="badge b-planned">waiting</span>{% endif %}</td></tr>{% endfor %}</table>
+{% endif %}
+{% if p.digest_to %}<p class="small">Digest would go to: {% for a in p.digest_to %}{{ a.username }}{{ ', ' if not loop.last }}{% endfor %}.</p>{% endif %}
+{% if p.no_email %}<p class="small" style="color:var(--bad)">People without an email address can't be reminded. Add addresses on the <a href="/users">Users</a> page.</p>{% endif %}
+<form method="post" action="/reminders/send" style="margin-top:10px">
+<label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px"><input type="checkbox" name="confirm" value="1" required style="width:auto"> Send the emails above now</label>
+<p><button {{ 'disabled' if problems or not (p.due_now or p.digest_to) }}>Send now</button>
+<span class="small mut">Normally this runs from cron: <code>python -m app.remind --send</code></span></p></form></div>
+
+<h2>Recent deliveries</h2>
+<table><tr><th>When (UTC)</th><th>Type</th><th>To</th><th>About</th><th>Result</th></tr>
+{% for l in log %}<tr><td class="small">{{ l.sent_at.replace('T',' ').replace('+00:00','') }}</td><td>{{ l.kind }}</td><td>{{ l.username }}</td><td class="small">{{ l.title or '—' }}</td>
+<td>{% if l.status == 'sent' %}<span class="badge b-current">sent</span>{% else %}<span class="badge b-high">failed</span> <span class="small mut">{{ l.error }}</span>{% endif %}</td></tr>
+{% else %}<tr><td colspan="5" class="mut">Nothing sent yet.</td></tr>{% endfor %}</table>
+{% endblock %}

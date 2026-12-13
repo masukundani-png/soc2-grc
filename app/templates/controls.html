@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% from "_macros.html" import badge %}
+{% block body %}
+<h1>Controls</h1>
+<table><tr><th>Code</th><th>Control</th><th>Owner</th><th>Cadence</th><th>Last evidence</th><th>Status</th></tr>
+{% for c in controls %}<tr><td><a href="/controls/{{ c.id }}">{{ c.code }}</a></td><td>{{ c.title }}</td>
+<td>{% if c.unowned %}{{ badge('unowned') }}{% else %}{{ c.owner }}{% endif %}</td>
+<td>{{ c.frequency_days }}d</td><td>{{ c.latest or '—' }}</td><td>{{ badge(c.state) }}</td></tr>{% endfor %}</table>
+{% if user.role == 'admin' %}<h2>Add control</h2>
+<form class="card" method="post" action="/controls"><div class="row">
+<div><label>Code</label><input name="code" required placeholder="AC-06"></div>
+<div style="grid-column:span 2"><label>Title</label><input name="title" required></div>
+<div><label>Owner</label><input name="owner"></div>
+<div><label>Cadence (days)</label><input type="number" name="frequency_days" value="90" min="1"></div></div>
+<p><button>Create</button></p></form>
+{% endif %}
+{% endblock %}

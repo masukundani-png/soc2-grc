@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% from "_macros.html" import badge %}
+{% block body %}
+<p class="small"><a href="/policies">← Policies</a></p>
+<h1>{{ p.title }} <span class="mut" style="font-size:15px">v{{ p.version }}</span></h1>
+{% if error %}<p style="color:var(--bad)">{{ error }}</p>{% endif %}
+<div class="card small">
+<b>Owner:</b> {{ p.owner or '—' }} · <b>Approved:</b> {{ p.approved_at or 'not yet' }} · <b>Next review:</b> {{ p.next_review or '—' }}
+<p style="margin-bottom:0">{% if p.link.startswith(('http://','https://')) %}<b>Document:</b> <a href="{{ p.link }}" target="_blank" rel="noopener noreferrer">{{ p.link }}</a>
+{% elif p.link %}<b>Document:</b> {{ p.link }}{% else %}<span style="color:var(--warn)">No document is linked to this policy.</span>{% endif %}</p></div>
+
+{% if not p.ack_required %}<div class="card mut">This policy doesn't require acknowledgement.</div>
+{% elif not p.approved_at %}<div class="card mut">Acknowledgement opens once the policy has an approval date.</div>
+{% elif mine %}
+<div class="card">
+{% if mine.state == 'acknowledged' %}<b style="color:var(--ok)">You acknowledged v{{ p.version }} on {{ mine.at }}.</b> <span class="mut small">Valid until {{ mine.until }}.</span>
+{% else %}
+<p><b>{{ 'Renewal needed' if mine.renewal else 'Your acknowledgement is needed' }}</b> {{ badge(mine.state) }} <span class="mut small">due {{ mine.due }}</span></p>
+<p class="small mut">Read the document above, then confirm.</p>
+<form method="post" action="/policies/{{ p.id }}/acknowledge">
+<input type="hidden" name="version" value="{{ p.version }}">
+<label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px"><input type="checkbox" name="agree" value="1" required style="width:auto"> I have read and understood “{{ p.title }}” (v{{ p.version }}) and agree to follow it.</label>
+<p><button>Acknowledge</button></p></form>{% endif %}</div>
+{% endif %}
+
+{% if everyone is not none %}
+<h2>Who has acknowledged v{{ p.version }}</h2>
+<table><tr><th>User</th><th>Role</th><th>Status</th><th>Last acknowledged</th><th>Valid until / due</th></tr>
+{% for r in everyone %}<tr><td>{{ r.user.username }}</td><td>{{ r.user.role }}</td><td>{{ badge(r.state) }}</td><td>{{ r.at or '—' }}</td><td>{{ r.until if r.state == 'acknowledged' else r.due }}</td></tr>
+{% else %}<tr><td colspan="5" class="mut">Nothing to show: the policy isn't approved or doesn't require acknowledgement.</td></tr>{% endfor %}</table>
+<h2>History</h2>
+<table><tr><th>When (UTC)</th><th>User</th><th>Version</th><th>IP</th></tr>
+{% for a in history %}<tr><td class="small">{{ a.acknowledged_at.replace('T',' ').replace('+00:00','') }}</td><td>{{ a.username }}</td><td>{{ a.version }}</td><td class="mut small">{{ a.ip }}</td></tr>
+{% else %}<tr><td colspan="4" class="mut">No acknowledgements recorded.</td></tr>{% endfor %}</table>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% from "_macros.html" import badge %}
+{% block body %}
+<h1>SOC 2 requirements</h1>
+<p class="small mut">Security (CC) is in scope by default. Toggle Availability, Confidentiality and Processing Integrity if your report includes them. Titles are short paraphrases, not the official AICPA wording.</p>
+<table><tr><th>Ref</th><th>Category</th><th>Requirement</th><th>Controls</th><th>State</th><th>Scope</th></tr>
+{% for r in reqs %}<tr style="{{ '' if r.in_scope else 'opacity:.55' }}">
+<td>{{ r.ref }}</td><td>{{ r.category }}</td><td>{{ r.title }}</td>
+<td class="small">{% for c in r.controls %}<a href="/controls/{{ c.id }}">{{ c.code }}</a>{{ ', ' if not loop.last }}{% else %}<span class="mut">none</span>{% endfor %}</td>
+<td>{% if r.in_scope %}{{ badge(r.state) }}{% else %}{{ badge('out') }}{% endif %}</td>
+<td>{% if user.role == 'admin' %}<form class="inline" method="post" action="/requirements/{{ r.id }}/scope"><button class="ghost">{{ 'Remove' if r.in_scope else 'Add' }}</button></form>{% endif %}</td></tr>{% endfor %}</table>
+{% endblock %}

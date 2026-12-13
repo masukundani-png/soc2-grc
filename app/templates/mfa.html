@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block body %}
+<p class="small"><a href="/account">← Account</a></p>
+<h1>Multi-factor authentication</h1>
+{% if error %}<p style="color:var(--bad)">{{ error }}</p>{% endif %}
+{% if enabled %}
+<div class="card"><b style="color:var(--ok)">Enabled</b> (authenticator app). {{ remaining }} unused recovery code{{ '' if remaining == 1 else 's' }}.
+{% if remaining <= 2 %}<span class="badge b-medium">running low</span>{% endif %}</div>
+<form class="card" method="post" action="/account/mfa/recovery" style="max-width:460px"><h2 style="margin-top:0">Generate new recovery codes</h2>
+<p class="small mut">Replaces all existing codes. Confirm with your password and a current code.</p>
+<label>Password</label><input type="password" name="password" autocomplete="current-password" required>
+<label>Authenticator code</label><input name="code" autocomplete="one-time-code" required maxlength="20">
+<p><button>Generate</button></p></form>
+{% if not mfa_required %}
+<form class="card" method="post" action="/account/mfa/disable" style="max-width:460px"><h2 style="margin-top:0">Turn off MFA</h2>
+<label>Password</label><input type="password" name="password" autocomplete="current-password" required>
+<label>Authenticator code</label><input name="code" autocomplete="one-time-code" required maxlength="20">
+<p><button class="ghost">Turn off</button></p></form>
+{% else %}<p class="small mut">MFA is required for every user on this server and can't be turned off. Lost your device? An admin can reset it for you.</p>{% endif %}
+{% elif qr %}
+<div class="card" style="max-width:520px"><h2 style="margin-top:0">1. Scan this QR code</h2>
+<p class="small mut">With Google Authenticator, 1Password, Authy, Microsoft Authenticator or any TOTP app.</p>
+<div style="width:200px;background:#fff;padding:4px;border:1px solid var(--line)">{{ qr|safe }}</div>
+<p class="small">Can't scan? Enter this key manually (time-based, SHA-1, 6 digits):<br><code style="font-size:15px;word-break:break-all">{{ secret }}</code></p>
+<h2>2. Enter the code it shows</h2>
+<form method="post" action="/account/mfa/confirm"><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required style="max-width:160px">
+<p><button>Turn on MFA</button></p></form></div>
+{% else %}
+<div class="card" style="max-width:520px">
+{% if mfa_required %}<p><b>Your administrator requires multi-factor authentication.</b> Set it up to continue.</p>{% endif %}
+<p class="small mut">You'll need an authenticator app on your phone or a password manager that supports TOTP.</p>
+<form method="post" action="/account/mfa/start"><button>Set up authenticator app</button></form></div>
+{% endif %}
+{% endblock %}

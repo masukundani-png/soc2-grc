@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% from "_macros.html" import badge %}
+{% block body %}
+<h1>Policies</h1>
+{% set admin = user.role == 'admin' %}
+{% if admin %}{% for p in policies %}<form id="pf{{ p.id }}" method="post" action="/policies"><input type="hidden" name="id" value="{{ p.id }}"></form>{% endfor %}{% endif %}
+<div class="scroll"><table class="pol"><tr><th>Policy</th><th>Owner</th><th>Version</th><th>Approved</th><th>Next review</th><th>Link</th>{% if admin %}<th>Ack?</th>{% endif %}<th>Your status</th>{% if user.role in ('admin','auditor') %}<th>Acknowledged</th>{% endif %}{% if admin %}<th></th>{% endif %}</tr>
+{% for p in policies %}{% set m = mine.get(p.id) %}<tr>
+{% if admin %}
+<td><input form="pf{{ p.id }}" name="title" value="{{ p.title }}"><a class="open" href="/policies/{{ p.id }}">open ›</a></td>
+<td><input form="pf{{ p.id }}" name="owner" value="{{ p.owner }}"></td>
+<td><input form="pf{{ p.id }}" name="version" value="{{ p.version }}" style="width:70px"></td>
+<td><input form="pf{{ p.id }}" type="date" name="approved_at" value="{{ p.approved_at or '' }}"></td>
+<td><input form="pf{{ p.id }}" type="date" name="next_review" value="{{ p.next_review or '' }}">{% if p.next_review and p.next_review < today %} <span class="badge b-high">overdue</span>{% endif %}</td>
+<td><input form="pf{{ p.id }}" name="link" value="{{ p.link }}"></td>
+<td><input form="pf{{ p.id }}" type="checkbox" name="ack_required" value="1" style="width:auto" {{ 'checked' if p.ack_required }}></td>
+{% else %}
+<td><a href="/policies/{{ p.id }}">{{ p.title }}</a></td><td>{{ p.owner }}</td><td>{{ p.version }}</td><td>{{ p.approved_at or '—' }}</td>
+<td>{{ p.next_review or '—' }}{% if p.next_review and p.next_review < today %} <span class="badge b-high">overdue</span>{% endif %}</td>
+<td>{% if p.link.startswith(('http://','https://')) %}<a href="{{ p.link }}" rel="noopener noreferrer">link</a>{% else %}{{ p.link }}{% endif %}</td>
+{% endif %}
+<td class="wrap">{% if m %}<a href="/policies/{{ p.id }}">{{ badge(m.state) }}</a>{% if m.state != 'acknowledged' %}<div class="small mut">due {{ m.due }}</div>{% endif %}{% elif not p.ack_required %}<span class="mut small">not required</span>{% elif not p.approved_at %}<span class="mut small">awaiting approval</span>{% endif %}</td>
+{% if user.role in ('admin','auditor') %}<td class="small">{% if p.id in progress %}{{ progress[p.id][0] }} / {{ progress[p.id][1] }}{% else %}—{% endif %}</td>{% endif %}
+{% if admin %}<td><button form="pf{{ p.id }}" class="ghost">Save</button></td>{% endif %}</tr>{% endfor %}</table></div>
+{% if admin %}<p class="small mut">Changing a policy's <b>version</b> means everyone must acknowledge it again. Acknowledgement is only requested once a policy has an approval date. Acknowledgements lapse after 365 days; new or renewed ones are due within 30 days.</p>{% endif %}
+{% if user.role in ('admin','auditor') %}<p class="small"><a href="/policies/acks.csv">Download acknowledgement status (CSV)</a> · <a href="/policies/acks.csv?view=history">full history (CSV)</a></p>{% endif %}
+{% if admin %}<h2>Add policy</h2>
+<form class="card" method="post" action="/policies"><div class="row">
+<div style="grid-column:span 2"><label>Title</label><input name="title" required></div><div><label>Owner</label><input name="owner"></div>
+<div><label>Version</label><input name="version" value="1.0"></div><div><label>Approved</label><input type="date" name="approved_at"></div>
+<div><label>Next review</label><input type="date" name="next_review"></div>
+<div style="grid-column:span 2"><label>Link to the policy document (https://…)</label><input name="link"></div></div>
+<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" name="ack_required" value="1" checked style="width:auto"> Users must acknowledge this policy</label>
+<p><button>Add</button></p></form>
+{% endif %}
+{% endblock %}

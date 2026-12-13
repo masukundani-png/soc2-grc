@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% from "_macros.html" import badge %}
+{% block body %}
+{% if attention.my_acks %}<div class="card" style="border-color:var(--warn)"><b>Policies awaiting your acknowledgement</b>
+<ul class="plain">{% for r in attention.my_acks %}<li><a href="/policies/{{ r.policy.id }}">{{ r.policy.title }}</a> v{{ r.policy.version }} {{ badge(r.state) }} <span class="mut small">due {{ r.due }}</span></li>{% endfor %}</ul></div>{% endif %}
+<h1>Audit readiness</h1>
+<div class="grid">
+  <div class="card stat"><b>{{ pct }}%</b><span>{{ covered }} of {{ total }} in-scope requirements covered</span>
+    <div class="bar" style="margin-top:8px"><i style="width:{{ pct }}%"></i></div></div>
+  <div class="card stat"><b>{{ counts.current }}</b><span>controls current</span></div>
+  <div class="card stat"><b>{{ counts.due_soon }}</b><span>due within 14 days</span></div>
+  <div class="card stat"><b>{{ counts.stale + counts.no_evidence }}</b><span>stale / no evidence</span></div>
+  <div class="card stat"><b>{{ counts.planned }}</b><span>not yet implemented</span></div>
+</div>
+<p class="small mut">“Covered” = at least one mapped control is implemented with evidence inside its collection cadence.</p>
+
+<h2>Coverage by category</h2>
+<table><tr><th>Category</th><th style="width:50%">Covered</th><th>Count</th></tr>
+{% for name, v in cats.items() %}<tr><td>{{ name }}</td><td><div class="bar"><i style="width:{{ (100*v[0]/v[1])|round|int }}%"></i></div></td><td>{{ v[0] }} / {{ v[1] }}</td></tr>{% endfor %}</table>
+
+<h2>Needs attention</h2>
+<div class="card">
+{% set a = attention %}
+{% if not (a.unowned or a.stale or a.due_soon or a.high_risks or a.risk_reviews or a.policies or a.acks) %}<span class="mut">Nothing outstanding.</span>{% endif %}
+{% if a.stale %}<p><b>Stale or missing evidence</b></p><ul class="plain">{% for c in a.stale %}<li><a href="/controls/{{ c.id }}">{{ c.code }} {{ c.title }}</a> {{ badge(c.state) }}{% if c.due %} <span class="mut small">was due {{ c.due }}</span>{% endif %}</li>{% endfor %}</ul>{% endif %}
+{% if a.due_soon %}<p><b>Evidence due soon</b></p><ul class="plain">{% for c in a.due_soon %}<li><a href="/controls/{{ c.id }}">{{ c.code }} {{ c.title }}</a> <span class="mut small">due {{ c.due }}</span></li>{% endfor %}</ul>{% endif %}
+{% if a.unowned %}<p><b>Controls without an owner</b> ({{ a.unowned|length }})</p><ul class="plain">{% for c in a.unowned[:8] %}<li><a href="/controls/{{ c.id }}">{{ c.code }} {{ c.title }}</a></li>{% endfor %}{% if a.unowned|length > 8 %}<li class="mut">…and {{ a.unowned|length - 8 }} more</li>{% endif %}</ul>{% endif %}
+{% if a.high_risks %}<p><b>High open risks</b></p><ul class="plain">{% for r in a.high_risks %}<li>{{ r.title }} <span class="mut small">score {{ r.score }}, {{ r.healthy }}/{{ r.controls|length }} controls healthy</span></li>{% endfor %}</ul>{% endif %}
+{% if a.risk_reviews %}<p><b>Risk reviews overdue</b></p><ul class="plain">{% for r in a.risk_reviews %}<li>{{ r.title }} <span class="mut small">{{ r.review_date }}</span></li>{% endfor %}</ul>{% endif %}
+{% if a.acks %}<p><b>Policy acknowledgements outstanding</b></p><ul class="plain">{% for k in a.acks %}<li><a href="/policies/{{ k.id }}">{{ k.title }}</a> <span class="mut small">{{ k.total - k.overdue - k.pending }}/{{ k.total }} done{% if k.overdue %}, <b style="color:var(--bad)">{{ k.overdue }} overdue</b>{% endif %}{% if k.pending %}, {{ k.pending }} pending{% endif %}</span></li>{% endfor %}</ul>{% endif %}
+{% if a.policies %}<p><b>Policies unapproved or overdue for review</b></p><ul class="plain">{% for p in a.policies %}<li>{{ p.title }} <span class="mut small">{{ 'not approved' if not p.approved_at else 'review was due ' ~ p.next_review }}</span></li>{% endfor %}</ul>{% endif %}
+</div>
+{% if a.gaps %}<h2>Requirement gaps ({{ a.gaps|length }})</h2>
+<table><tr><th>Ref</th><th>Requirement</th><th>State</th></tr>{% for r in a.gaps %}<tr><td>{{ r.ref }}</td><td>{{ r.title }}</td><td>{{ badge(r.state) }}</td></tr>{% endfor %}</table>{% endif %}
+{% endblock %}

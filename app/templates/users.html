@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Users</h1>
+{% if error %}<p style="color:var(--bad)">{{ error }}</p>{% endif %}
+<table><tr><th>User</th><th>Role / active</th><th>Email</th><th>MFA</th><th>Reset password</th></tr>
+{% for u in users %}<tr><td>{{ u.username }}{% if u.id == user.id %} <span class="mut small">(you)</span>{% endif %}</td>
+<td><form class="inline" method="post" action="/users/{{ u.id }}" style="display:flex;gap:8px;align-items:center">
+<select name="role" style="width:auto">{% for r in roles %}<option {{ 'selected' if r==u.role }}>{{ r }}</option>{% endfor %}</select>
+<label style="margin:0;display:flex;gap:4px;align-items:center"><input type="checkbox" name="active" value="1" style="width:auto" {{ 'checked' if u.active }}> active</label>
+<button class="ghost">Save</button></form></td>
+<td><form class="inline" method="post" action="/users/{{ u.id }}/email" style="display:flex;gap:6px"><input type="email" name="email" value="{{ u.email or '' }}" placeholder="none" maxlength="254" style="min-width:190px"><button class="ghost">Save</button></form></td>
+<td>{% if u.totp_enabled %}<span class="badge b-current">on</span> <form class="inline" method="post" action="/users/{{ u.id }}/mfa-reset"><button class="ghost" title="Removes their authenticator; they must enrol again">Reset</button></form>{% else %}<span class="badge b-unowned">off</span>{% endif %}</td>
+<td><form class="inline" method="post" action="/users/{{ u.id }}/password" style="display:flex;gap:8px"><input type="password" name="password" minlength="12" placeholder="new password" autocomplete="new-password" required><button class="ghost">Reset</button></form></td></tr>{% endfor %}</table>
+<h2>Add user</h2>
+<form class="card" method="post" action="/users"><div class="row">
+<div><label>Username</label><input name="username" required autocomplete="off"></div>
+<div><label>Role</label><select name="role">{% for r in roles %}<option>{{ r }}</option>{% endfor %}</select></div>
+<div><label>Initial password (12+)</label><input type="password" name="password" minlength="12" required autocomplete="new-password"></div></div>
+<p class="small mut">admin: full access · owner: read all, add evidence to controls whose Owner field equals their username · auditor: read-only.</p>
+<p><button>Create</button></p></form>
+{% endblock %}

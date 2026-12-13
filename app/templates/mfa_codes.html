@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>{{ 'MFA is on' if first else 'New recovery codes' }}</h1>
+<div class="card" style="max-width:520px">
+<p><b>Save these recovery codes now.</b> Each works once if you lose your phone. They won't be shown again.</p>
+<pre style="font-size:17px;line-height:1.7;background:#fafaf8;padding:12px;border:1px solid var(--line);border-radius:6px">{% for c in codes %}{{ c }}
+{% endfor %}</pre>
+<p class="small mut">Store them in a password manager or print them. Don't keep them in the same place as your authenticator.</p>
+<p><a href="/"><button>I've saved them — continue</button></a></p></div>
+{% endblock %}
