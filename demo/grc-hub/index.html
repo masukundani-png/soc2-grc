@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GRC Hub (Demo)</title>
+<meta name="claude:search" content="A demo governance, risk and compliance (GRC) management app with made-up sample data. You browse a dashboard with a risk heat map, a risk register, control library, framework compliance mapping, policies, audits and findings, incidents, vendors and evidence, and open any record to see what it links to. Clean enterprise look with a left sidebar; resembles tools like Archer, OneTrust or Vanta.">
+<style>
+:root{--bg:#f4f6f9;--panel:#fff;--ink:#17202e;--mute:#667085;--line:#e3e7ee;--accent:#2457d6;--accent-ink:#fff;--ok:#1f8a4c;--warn:#b7791f;--bad:#c62828;--low:#2e9d63;--med:#e0b020;--high:#ee7a1a;--crit:#cf2f2f;--soft:#eef2fb}
+@media(prefers-color-scheme:dark){:root{--bg:#0f141c;--panel:#171e29;--ink:#e8edf5;--mute:#93a0b4;--line:#2a3443;--accent:#6b93ff;--accent-ink:#0b1220;--ok:#4cc380;--warn:#e3b04b;--bad:#ff7b7b;--soft:#1d2736}}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<style>
+.app{display:grid;grid-template-columns:224px 1fr;min-height:100vh}
+nav.side{background:var(--panel);border-right:1px solid var(--line);padding:16px 10px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{font-weight:700;font-size:16px;padding:4px 10px 14px;display:flex;gap:8px;align-items:center}
+.brand i{width:26px;height:26px;border-radius:7px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-style:normal;font-size:13px}
+nav.side a{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:8px;color:var(--ink);text-decoration:none;cursor:pointer;margin-bottom:2px}
+nav.side a:hover{background:var(--soft)}nav.side a.on{background:var(--accent);color:var(--accent-ink)}
+nav.side small{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:12px 10px 4px;display:block}
+nav.side a b{font-size:11px;font-weight:600;background:var(--bad);color:#fff;border-radius:9px;padding:0 6px}
+main{padding:20px 26px 60px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.top h1{margin:0;font-size:22px}.top p{margin:2px 0 0;color:var(--mute)}
+.badge{background:#fff3cd;color:#7a5b00;border:1px solid #f0d98a;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:600}
+@media(prefers-color-scheme:dark){.badge{background:#3a3115;color:#f2d98a;border-color:#5d4e1c}}
+button,.btn{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 12px;border-radius:8px;cursor:pointer}
+button:hover{background:var(--soft)}button.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;min-width:0}
+.card h3{margin:0 0 10px;font-size:14px}.card h3 span{color:var(--mute);font-weight:400;font-size:12px;margin-left:6px}
+.g{display:grid;gap:14px}.g.k{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:14px}.g.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:900px){.app{grid-template-columns:1fr}nav.side{position:static;height:auto;display:flex;overflow:auto;gap:4px;padding:8px}nav.side small,.brand{display:none}nav.side a{white-space:nowrap}.g.two{grid-template-columns:1fr}main{padding:14px}}
+.kpi{cursor:pointer;margin:0}.kpi:hover{border-color:var(--accent)}.kpi .n{font-size:28px;font-weight:700;line-height:1.1}.kpi .l{color:var(--mute);font-size:12px}.kpi .s{font-size:12px;margin-top:4px}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse}th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}tr.r{cursor:pointer}tr.r:hover td{background:var(--soft)}
+.pill{display:inline-block;padding:1px 9px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--soft);color:var(--mute)}
+.pill.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}.pill.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}.pill.bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.pill.Low{background:color-mix(in srgb,var(--low) 18%,transparent);color:var(--low)}.pill.Medium{background:color-mix(in srgb,var(--med) 24%,transparent);color:var(--warn)}.pill.High{background:color-mix(in srgb,var(--high) 20%,transparent);color:var(--high)}.pill.Critical{background:var(--crit);color:#fff}
+.chip{display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border:1px solid var(--line);border-radius:8px;font-size:12px;cursor:pointer;background:var(--panel);color:var(--ink)}.chip:hover{border-color:var(--accent)}
+.chip.ok{border-left:3px solid var(--ok)}.chip.warn{border-left:3px solid var(--warn)}.chip.bad{border-left:3px solid var(--bad)}.chip.mute{border-left:3px solid var(--mute)}
+.bar{height:8px;border-radius:5px;background:var(--line);overflow:hidden;display:flex}.bar i{display:block;height:100%}
+.fl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 9px;max-width:100%}
+.hm{display:grid;grid-template-columns:22px repeat(5,1fr);gap:3px;max-width:380px}.hm div{display:grid;place-items:center;min-height:44px;border-radius:6px;font-weight:700;color:#fff;font-size:15px}
+.hm div.ax{background:none;color:var(--mute);font-size:11px;font-weight:500;min-height:0}.hm div.c{cursor:pointer}.hm div.c:hover{outline:2px solid var(--ink)}.hm div.z{opacity:.35}
+.hm .Low{background:var(--low)}.hm .Medium{background:var(--med);color:#222}.hm .High{background:var(--high)}.hm .Critical{background:var(--crit)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.tabs button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.al{display:flex;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer;align-items:flex-start}.al:hover{background:var(--soft)}
+.dot{width:9px;height:9px;border-radius:50%;margin-top:5px;flex:none}.dot.h{background:var(--bad)}.dot.m{background:var(--high)}.dot.l{background:var(--med)}
+.mute{color:var(--mute)}.sm{font-size:12px}
+.ov{position:fixed;inset:0;background:rgba(10,15,25,.45);z-index:20;display:flex;justify-content:flex-end}
+.dr{width:min(520px,100%);background:var(--panel);height:100%;overflow:auto;padding:20px;border-left:1px solid var(--line)}
+.dr h2{margin:0 0 4px;font-size:18px}.dr h4{margin:16px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+.dr .kv{display:grid;grid-template-columns:120px 1fr;gap:6px 10px}.dr .kv div:nth-child(odd){color:var(--mute)}
+.md{align-self:center;margin:auto;background:var(--panel);width:min(520px,94%);max-height:92vh;overflow:auto;border-radius:14px;padding:20px}
+.md label{display:block;margin:10px 0 3px;font-size:12px;color:var(--mute)}.md input,.md select{width:100%}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.flow .nd{padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--soft);font-weight:600}.flow .ar{color:var(--mute)}
+</style>
+<div class="app">
+<nav class="side" id="nav"></nav>
+<main><div class="top"><div><h1 id="pt"></h1><p id="ps"></p></div><div class="fl"><span class="badge">Demo data · nothing is live</span><button data-act="reset">Reset demo</button></div></div><div id="pg"></div></main>
+</div>
+<div id="layer"></div>
+<script>
+const TODAY=new Date('2026-12-15T00:00:00');
+const dt=s=>new Date(s+'T00:00:00'),daysTo=s=>Math.round((dt(s)-TODAY)/864e5);
+const fmt=s=>s?dt(s).toLocaleDateString('en-ZA',{day:'2-digit',month:'short',year:'numeric'}):'—';
+const addD=(s,n)=>new Date(dt(s).getTime()+n*864e5).toISOString().slice(0,10);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const band=s=>s>=16?'Critical':s>=10?'High':s>=5?'Medium':'Low';
+const OWN={nd:'Naledi Dube',sk:'Sipho Khumalo',am:'Ayanda Mthembu',pv:'Pieter van Wyk',ln:'Lerato Nkosi',td:'Themba Dlamini',zm:'Zodwa Maseko',tm:'Thandi Mokoena'};
+const OWNERS=Object.values(OWN);
+const seed=()=>({
+policies:[
+['P-01','Information Security Policy',OWN.nd,'3.2','2027-02-15',94],['P-02','Acceptable Use Policy',OWN.ln,'2.1','2026-12-30',88],
+['P-03','Access Control Policy',OWN.am,'2.4','2026-11-30',91],['P-04','Data Protection and Privacy (POPIA) Policy',OWN.zm,'1.8','2027-03-01',97],
+['P-05','Incident Response Policy',OWN.nd,'2.0','2027-01-20',90],['P-06','Business Continuity and DR Policy',OWN.tm,'1.5','2026-12-28',82],
+['P-07','Third-Party Risk Policy',OWN.sk,'1.2','2027-04-10',76],['P-08','Quality Policy',OWN.td,'4.0','2027-05-01',95],
+['P-09','Anti-Bribery and Gifts Policy',OWN.sk,'1.3','2026-12-01',85],['P-10','Records Retention Policy',OWN.zm,'1.1','2027-06-15',79]
+].map(a=>({id:a[0],name:a[1],owner:a[2],ver:a[3],review:a[4],attest:a[5]})),
+controls:[
+['C-01','MFA enforced for all staff accounts','Preventive',OWN.am,'Continuous','2026-11-10','Pass','P-03'],
+['C-02','Quarterly user access review','Detective',OWN.am,'Quarterly','2026-10-05','Fail','P-03'],
+['C-03','Full-disk encryption on laptops and phones','Preventive',OWN.am,'Annual','2026-09-14','Pass','P-01'],
+['C-04','Daily backups and quarterly restore test','Corrective',OWN.am,'Quarterly','2026-09-02','Partial','P-06'],
+['C-05','Vulnerability scanning and 30-day patch SLA','Detective',OWN.am,'Monthly','2026-12-02','Partial','P-01'],
+['C-06','Security awareness training','Preventive',OWN.ln,'Annual','2026-10-30','Pass','P-02'],
+['C-07','Incident response tabletop exercise','Corrective',OWN.nd,'Annual','2026-06-18','Pass','P-05'],
+['C-08','Privacy impact assessment for new processing','Preventive',OWN.zm,'Per project','2026-09-22','Partial','P-04'],
+['C-09','Data subject request procedure','Corrective',OWN.zm,'Continuous','2026-11-03','Pass','P-04'],
+['C-10','Vendor due diligence and annual review','Preventive',OWN.sk,'Annual','2026-07-11','Partial','P-07'],
+['C-11','Change approval board','Preventive',OWN.am,'Continuous','2026-11-25','Pass','P-01'],
+['C-12','Segregation of duties in payments','Preventive',OWN.pv,'Quarterly','2026-10-12','Pass','P-09'],
+['C-13','Gifts and hospitality register','Detective',OWN.sk,'Quarterly','2026-09-30','Fail','P-09'],
+['C-14','Annual disaster recovery failover test','Corrective',OWN.am,'Annual','2025-11-14','Not tested','P-06'],
+['C-15','Security logging and SIEM alert review','Detective',OWN.nd,'Continuous','2026-12-01','Pass','P-01'],
+['C-16','Document control and version approval','Preventive',OWN.td,'Continuous','2026-10-20','Pass','P-08'],
+['C-17','Internal quality audits','Detective',OWN.td,'Annual','2026-08-15','Pass','P-08'],
+['C-18','Records retention and secure disposal','Preventive',OWN.zm,'Annual','2026-05-30','Partial','P-10'],
+['C-19','Server room physical access control','Preventive',OWN.tm,'Quarterly','2026-11-14','Pass','P-01'],
+['C-20','Customer complaint handling','Corrective',OWN.td,'Continuous','2026-11-18','Pass','P-08'],
+['C-21','Succession and cross-training plans','Preventive',OWN.ln,'Annual','2026-06-01','Partial','P-02']
+].map(a=>({id:a[0],name:a[1],type:a[2],owner:a[3],freq:a[4],last:a[5],result:a[6],policy:a[7]})),
+risks:[
+['R-01','Ransomware encrypts production systems','Cyber',OWN.nd,4,5,3,4,'Mitigate','Treating',['C-01','C-04','C-05','C-14','C-15'],['P-01','P-06']],
+['R-02','Unauthorised access through stale accounts','Cyber',OWN.am,4,4,3,4,'Mitigate','Open',['C-01','C-02'],['P-03']],
+['R-03','Personal information breach (POPIA)','Privacy',OWN.zm,3,5,3,4,'Mitigate','Treating',['C-03','C-08','C-09','C-15'],['P-04']],
+['R-04','Extended outage with no tested recovery path','Operational',OWN.am,3,5,3,5,'Mitigate','Open',['C-04','C-14'],['P-06']],
+['R-05','Third-party SaaS provider compromised','Third-party',OWN.sk,3,4,3,3,'Mitigate','Treating',['C-10'],['P-07']],
+['R-06','Fraudulent supplier payment','Financial',OWN.pv,3,4,2,3,'Mitigate','Open',['C-12'],['P-09']],
+['R-07','Bribery or improper gifts','Compliance',OWN.sk,2,4,2,3,'Mitigate','Open',['C-13'],['P-09']],
+['R-08','Phishing leads to credential theft','Cyber',OWN.nd,5,3,3,3,'Mitigate','Treating',['C-01','C-06','C-15'],['P-02']],
+['R-09','Regulator action for POPIA non-compliance','Compliance',OWN.zm,3,4,2,4,'Mitigate','Treating',['C-08','C-09'],['P-04']],
+['R-10','Defective product reaches customers','Operational',OWN.td,3,3,2,3,'Mitigate','Open',['C-16','C-17','C-20'],['P-08']],
+['R-11','Loss of key staff and skills','Operational',OWN.ln,4,3,3,3,'Accept','Accepted',['C-21'],['P-02']],
+['R-12','Data kept beyond its lawful period','Privacy',OWN.zm,4,3,3,3,'Mitigate','Open',['C-18'],['P-10']],
+['R-13','Laptop theft or loss','Physical',OWN.am,4,3,2,2,'Mitigate','Open',['C-03'],['P-02']],
+['R-14','Unpatched vulnerability exploited','Cyber',OWN.nd,4,4,3,3,'Mitigate','Treating',['C-05','C-15'],['P-01']]
+].map(a=>({id:a[0],title:a[1],cat:a[2],owner:a[3],L:a[4],I:a[5],rL:a[6],rI:a[7],treat:a[8],status:a[9],controls:a[10],policies:a[11]})),
+frameworks:[
+{id:'iso27001',name:'ISO/IEC 27001:2022 (selected Annex A)',short:'ISO 27001',reqs:[
+['A.5.1','Policies for information security',['C-06']],['A.5.7','Threat intelligence',[]],['A.5.15','Access control',['C-01','C-02']],
+['A.5.19','Information security in supplier relationships',['C-10']],['A.5.24','Incident management planning',['C-07','C-15']],
+['A.5.30','ICT readiness for business continuity',['C-04','C-14']],['A.5.34','Privacy and protection of PII',['C-08','C-09']],
+['A.6.3','Awareness, education and training',['C-06']],['A.7.2','Physical entry',['C-19']],['A.8.1','User endpoint devices',['C-03']],
+['A.8.8','Management of technical vulnerabilities',['C-05']],['A.8.10','Information deletion',['C-18']],['A.8.13','Information backup',['C-04']],
+['A.8.15','Logging',['C-15']],['A.8.32','Change management',['C-11']]]},
+{id:'popia',name:'POPIA: eight conditions for lawful processing',short:'POPIA',reqs:[
+['C1','Accountability',['C-08']],['C2','Processing limitation',['C-08']],['C3','Purpose specification',['C-18']],['C4','Further processing limitation',['C-08']],
+['C5','Information quality',[]],['C6','Openness',['C-09']],['C7','Security safeguards and breach notification',['C-03','C-01','C-15','C-07']],['C8','Data subject participation',['C-09']]]},
+{id:'iso9001',name:'ISO 9001:2015 (selected clauses)',short:'ISO 9001',reqs:[
+['5.2','Quality policy',['C-16']],['7.5','Documented information',['C-16']],['8.4','Control of externally provided processes',['C-10']],
+['8.7','Control of nonconforming outputs',['C-20']],['9.1.2','Customer satisfaction',['C-20']],['9.2','Internal audit',['C-17']],['9.3','Management review',[]],['10.2','Nonconformity and corrective action',['C-20','C-17']]]},
+{id:'internal',name:'Internal Code of Conduct and Finance Rules',short:'Internal',reqs:[
+['IC-1','Gifts and hospitality declared',['C-13']],['IC-2','Two-person approval of payments',['C-12']],['IC-3','Records kept and disposed per schedule',['C-18']],['IC-4','Critical roles have a successor',['C-21']]]}
+].map(f=>({...f,reqs:f.reqs.map(r=>({id:r[0],title:r[1],controls:r[2]}))})),
+audits:[
+['A-01','ISO 27001 surveillance audit','External','ISO 27001','2026-09-22','Complete','BrightCert Auditors'],
+['A-02','POPIA readiness review','Internal','POPIA','2026-10-14','Complete',OWN.sk],
+['A-03','ISO 9001 internal audit','Internal','ISO 9001','2026-08-15','Complete',OWN.td],
+['A-04','Q4 access and recovery audit','Internal','ISO 27001','2026-12-10','In progress',OWN.sk],
+['A-05','ISO 27001 recertification','External','ISO 27001','2027-03-09','Planned','BrightCert Auditors']
+].map(a=>({id:a[0],name:a[1],type:a[2],fw:a[3],date:a[4],status:a[5],lead:a[6]})),
+findings:[
+['F-01','Three leavers still had active accounts','A-04','Major','C-02',OWN.am,'2026-12-31','Open'],
+['F-02','DR failover not tested in the last 12 months','A-04','Major','C-14',OWN.am,'2027-01-31','Open'],
+['F-03','Q3 gifts register not completed','A-02','Minor','C-13',OWN.sk,'2026-12-10','Open'],
+['F-04','No privacy impact assessment for two new projects','A-02','Major','C-08',OWN.zm,'2026-12-18','In progress'],
+['F-05','Reviews outstanding for 4 of 12 critical vendors','A-01','Minor','C-10',OWN.sk,'2026-11-30','Open'],
+['F-06','Patch SLA exceeded on 6 servers','A-01','Minor','C-05',OWN.am,'2026-12-20','In progress'],
+['F-07','Management review minutes incomplete','A-03','Observation','C-17',OWN.td,'2026-11-15','Closed'],
+['F-08','Retention schedule not applied to archived email','A-02','Minor','C-18',OWN.zm,'2027-02-28','Open'],
+['F-09','Training completion below the 95% target','A-01','Observation','C-06',OWN.ln,'2026-10-31','Closed'],
+['F-10','No successor named for two critical roles','A-03','Minor','C-21',OWN.ln,'2027-01-15','In progress']
+].map(a=>({id:a[0],title:a[1],audit:a[2],sev:a[3],control:a[4],owner:a[5],due:a[6],status:a[7]})),
+incidents:[
+['I-01','Phishing email clicked by 4 staff','2026-11-04','Medium','Closed','R-08','C-06',OWN.nd],
+['I-02','Encrypted laptop lost on a trip','2026-10-19','Low','Closed','R-13','C-03',OWN.am],
+['I-03','ERP outage of 6 hours after a failed change','2026-11-27','High','Closed','R-04','C-11',OWN.am],
+['I-04','Client list emailed to the wrong recipient','2026-12-03','High','Investigating','R-03','C-08',OWN.zm],
+['I-05','Former employee account used to sign in','2026-12-08','High','Investigating','R-02','C-02',OWN.am],
+['I-06','Attempted change of supplier bank details (blocked)','2026-09-12','Medium','Closed','R-06','C-12',OWN.pv],
+['I-07','Scanner found unpatched server (no breach)','2026-10-27','Low','Closed','R-14','C-05',OWN.nd],
+['I-08','Customer complaint about a defective batch','2026-11-18','Medium','Closed','R-10','C-20',OWN.td]
+].map(a=>({id:a[0],title:a[1],date:a[2],sev:a[3],status:a[4],risk:a[5],control:a[6],owner:a[7]})),
+vendors:[
+['V-01','CloudHost Africa','Hosting','Critical',82,'ISO 27001','2027-06-30','2026-07-02','R-05'],
+['V-02','PayFlow Gateway','Payments','Critical',74,'PCI DSS','2026-12-31','2026-06-18','R-05'],
+['V-03','MailSecure','Email security','High',88,'ISO 27001','2027-09-15','2026-08-21','R-05'],
+['V-04','PeoplePay Payroll','Payroll','Critical',69,'SOC 2 Type II','2026-11-30','2025-10-09','R-05'],
+['V-05','DocuVault','Document storage','High',80,'ISO 27001','2027-03-20','2026-05-12','R-05'],
+['V-06','FleetTrack','Telematics','Medium',77,'None held','','2026-04-30','R-05'],
+['V-07','BrightCert Auditors','Professional services','Low',90,'Accredited body','2027-10-01','2026-03-03','R-07'],
+['V-08','OfficeSupplies Co','Procurement','Low',null,'None held','','2026-02-17','R-06']
+].map(a=>({id:a[0],name:a[1],service:a[2],tier:a[3],score:a[4],cert:a[5],exp:a[6],review:a[7],risk:a[8]})),
+evidence:[
+['E-01','MFA enforcement report (identity provider export)','C-01','2026-11-10','2027-02-10'],['E-02','Q3 access review sign-off sheet','C-02','2026-10-05','2027-01-05'],
+['E-03','Disk encryption compliance report','C-03','2026-09-14','2027-09-14'],['E-04','Backup job log and restore ticket','C-04','2026-09-02','2026-12-02'],
+['E-05','November vulnerability scan summary','C-05','2026-12-02','2027-01-02'],['E-06','Training completion export','C-06','2026-10-30','2027-10-30'],
+['E-07','Tabletop exercise report','C-07','2026-06-18','2027-06-18'],['E-08','Privacy impact assessment register','C-08','2026-09-22','2027-03-22'],
+['E-09','Data subject request log','C-09','2026-11-03','2027-02-03'],['E-10','Vendor review pack','C-10','2026-07-11','2027-07-11'],
+['E-11','Change approval board log','C-11','2026-11-25','2027-02-25'],['E-12','Payment approval matrix and sample','C-12','2026-10-12','2027-01-12'],
+['E-13','Q2 gifts register','C-13','2026-06-30','2026-09-30'],['E-14','2025 DR failover test report','C-14','2025-11-14','2026-11-14'],
+['E-15','SIEM weekly alert review','C-15','2026-12-01','2026-12-31'],['E-16','Internal audit report','C-17','2026-08-15','2027-08-15']
+].map(a=>({id:a[0],name:a[1],control:a[2],date:a[3],until:a[4]}))
+});
+let S=seed(),F={risks:{q:'',cat:'',band:'',cell:null},controls:{q:'',res:'',type:''},incidents:{st:''}},HM='res',FW='iso27001';
+const by=(k,id)=>S[k].find(x=>x.id===id);
+const rs=r=>r.rL*r.rI,is=r=>r.L*r.I;
+const rc=r=>({Pass:'ok',Partial:'warn',Fail:'bad','Not tested':'mute'})[r]||'mute';
+const pill=(t,c)=>`<span class="pill ${c||''}">${esc(t)}</span>`;
+const sc=(s)=>pill(s+' · '+band(s),band(s));
+const chip=(k,id,l,c)=>`<a class="chip ${c||''}" data-open="${k}:${id}">${esc(id)}${l?' · '+esc(l):''}</a>`;
+const FD={Monthly:31,Quarterly:92,Annual:366};
+const nextTest=c=>FD[c.freq]?addD(c.last,FD[c.freq]):null;
+const ctlOver=c=>{const n=nextTest(c);return n&&daysTo(n)<0};
+const evSt=e=>daysTo(e.until)<0?'Expired':daysTo(e.until)<=30?'Expiring':'Current';
+const polSt=p=>daysTo(p.review)<0?'Overdue':daysTo(p.review)<=30?'Due soon':'On track';
+const finOver=f=>f.status!=='Closed'&&daysTo(f.due)<0;
+const certSt=v=>!v.exp?'None':daysTo(v.exp)<0?'Expired':daysTo(v.exp)<=30?'Expiring':'Valid';
+const stCls=s=>({Expired:'bad',Overdue:'bad',Expiring:'warn','Due soon':'warn',Current:'ok','On track':'ok',Valid:'ok',None:'mute'})[s]||'';
+function fwStats(f){const t=f.reqs.length;let cov=0,eff=0,gap=0,risk=0;f.reqs.forEach(r=>{if(!r.controls.length)gap++;else{cov++;if(r.controls.every(c=>by('controls',c).result==='Pass'))eff++;else risk++}});return{t,cov,eff,gap,risk}}
+function reqState(r){if(!r.controls.length)return['Gap','bad'];return r.controls.every(c=>by('controls',c).result==='Pass')?['Effective','ok']:['At risk','warn']}
+function alerts(){const a=[];
+S.controls.forEach(c=>{if(c.result==='Fail')a.push([3,`Control ${c.id} failed its last test: ${c.name}`,'control:'+c.id]);if(ctlOver(c))a.push([2,`Control ${c.id} test overdue (was due ${fmt(nextTest(c))})`,'control:'+c.id])});
+S.findings.forEach(f=>{if(finOver(f))a.push([3,`Finding ${f.id} overdue by ${-daysTo(f.due)} days: ${f.title}`,'finding:'+f.id])});
+S.incidents.forEach(i=>{if(i.status!=='Closed')a.push([i.sev==='High'?3:2,`Incident ${i.id} still ${i.status.toLowerCase()}: ${i.title}`,'incident:'+i.id])});
+S.evidence.forEach(e=>{if(evSt(e)==='Expired')a.push([2,`Evidence ${e.id} expired: ${e.name}`,'evidence:'+e.id])});
+S.vendors.forEach(v=>{const s=certSt(v);if(s==='Expired')a.push([3,`${v.name} certificate expired (${v.tier} vendor)`,'vendor:'+v.id]);else if(s==='Expiring')a.push([2,`${v.name} certificate expires ${fmt(v.exp)}`,'vendor:'+v.id])});
+S.policies.forEach(p=>{const s=polSt(p);if(s!=='On track')a.push([s==='Overdue'?2:1,`Policy ${p.id} review ${s.toLowerCase()} (${fmt(p.review)}): ${p.name}`,'policy:'+p.id])});
+return a.sort((x,y)=>y[0]-x[0])}
+function heat(mode,click){let h='<div class="hm"><div class="ax"></div>';for(let i=1;i<=5;i++)h+=`<div class="ax">${i}</div>`;
+for(let L=5;L>=1;L--){h+=`<div class="ax">${L}</div>`;for(let I=1;I<=5;I++){const n=S.risks.filter(r=>mode==='res'?(r.rL===L&&r.rI===I):(r.L===L&&r.I===I)).length;h+=`<div class="c ${band(L*I)} ${n?'':'z'}" ${click?`data-act="cell" data-l="${L}" data-i="${I}"`:''} title="Likelihood ${L}, impact ${I}">${n||''}</div>`}}
+return h+'</div><div class="sm mute" style="margin-top:6px">Rows: likelihood 1–5 · Columns: impact 1–5</div>'}
+const hmToggle=()=>`<div class="tabs"><button class="${HM==='inh'?'on':''}" data-act="hm" data-v="inh">Inherent</button><button class="${HM==='res'?'on':''}" data-act="hm" data-v="res">Residual</button></div>`;
+const tbl=(h,id)=>`<div class="tw"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody id="${id||'tb'}"></tbody></table></div>`;
+/* ---------- pages ---------- */
+const PG={
+dashboard:{t:'Dashboard',s:'Where risk, controls and compliance stand today (15 Dec 2026).',r(){
+const open=S.risks.filter(r=>r.status!=='Closed').length,hi=S.risks.filter(r=>rs(r)>=10).length,pass=S.controls.filter(c=>c.result==='Pass').length;
+const ov=S.findings.filter(finOver).length,oi=S.incidents.filter(i=>i.status!=='Closed').length,ex=S.evidence.filter(e=>evSt(e)==='Expired').length;
+const k=(n,l,s,go,c)=>`<div class="card kpi" data-nav="${go}"><div class="n" ${c?`style="color:var(--${c})"`:''}>${n}</div><div class="l">${l}</div><div class="s mute">${s}</div></div>`;
+const al=alerts();
+return `<div class="g k">${k(open,'Open risks',S.risks.length+' in register','risks')}${k(hi,'Residual High or Critical','Above appetite (score 10+)','risks',hi?'bad':'')}${k(Math.round(pass/S.controls.length*100)+'%','Controls passing',pass+' of '+S.controls.length+' last tested','controls')}${k(ov,'Overdue audit actions','Findings past due date','audits',ov?'bad':'')}${k(oi,'Open incidents','Still being investigated','incidents',oi?'bad':'')}${k(ex,'Expired evidence','Needs refreshing before audit','evidence',ex?'warn':'')}</div>
+<div class="g two"><div class="card"><h3>Risk heat map<span>click a cell to see those risks</span></h3>${hmToggle()}${heat(HM,true)}</div>
+<div class="card"><h3>Compliance by framework<span>effective = every mapped control passes</span></h3>${S.frameworks.map(f=>{const s=fwStats(f);return `<div style="margin-bottom:12px;cursor:pointer" data-act="fw" data-v="${f.id}"><div style="display:flex;justify-content:space-between"><b>${esc(f.short)}</b><span class="sm mute">${s.eff} effective · ${s.risk} at risk · ${s.gap} gaps · ${s.t} requirements</span></div><div class="bar" style="margin-top:5px"><i style="width:${s.eff/s.t*100}%;background:var(--ok)"></i><i style="width:${s.risk/s.t*100}%;background:var(--med)"></i><i style="width:${s.gap/s.t*100}%;background:var(--bad)"></i></div></div>`}).join('')}</div></div>
+<div class="g two"><div class="card"><h3>Needs attention<span>${al.length} items, most urgent first</span></h3><div style="max-height:420px;overflow:auto">${al.slice(0,14).map(a=>`<div class="al" data-open="${a[2]}"><span class="dot ${a[0]>=3?'h':a[0]==2?'m':'l'}"></span><span>${esc(a[1])}</span></div>`).join('')}</div></div>
+<div class="card"><h3>Top residual risks</h3>${tbl(['Risk','Owner','Residual'],'top')}</div></div>`},
+after(){document.getElementById('top').innerHTML=[...S.risks].sort((a,b)=>rs(b)-rs(a)).slice(0,6).map(r=>`<tr class="r" data-open="risk:${r.id}"><td>${esc(r.id)} · ${esc(r.title)}</td><td>${esc(r.owner)}</td><td>${sc(rs(r))}</td></tr>`).join('')}},
+risks:{t:'Risk register',s:'Every risk with its owner, scores, treatment and the controls that mitigate it.',r(){const f=F.risks;
+return `<div class="g two"><div class="card"><h3>Heat map</h3>${hmToggle()}${heat(HM,true)}</div><div class="card"><h3>How scoring works</h3><p class="mute">Score = likelihood × impact (1–5 each). Inherent is before controls, residual is after. Bands: Low 1–4, Medium 5–9, High 10–15, Critical 16–25. Risk appetite here: residual score of 10 or more needs a treatment plan and a named executive.</p><button class="pri" data-act="newrisk">+ New risk</button></div></div>
+<div class="card"><div class="fl"><input data-f="risks.q" placeholder="Search risks…" value="${esc(f.q)}"><select data-f="risks.cat"><option value="">All categories</option>${[...new Set(S.risks.map(r=>r.cat))].map(c=>`<option ${f.cat===c?'selected':''}>${c}</option>`).join('')}</select><select data-f="risks.band"><option value="">All residual bands</option>${['Low','Medium','High','Critical'].map(c=>`<option ${f.band===c?'selected':''}>${c}</option>`).join('')}</select>${f.cell?`<button data-act="clearcell">Cell L${f.cell.L} × I${f.cell.I} (${f.cell.m==='res'?'residual':'inherent'}) ✕</button>`:''}</div>
+${tbl(['ID','Risk','Category','Owner','Inherent','Residual','Treatment','Status','Controls'])}</div>`},
+rows(){const f=F.risks;return S.risks.filter(r=>(!f.q||(r.title+r.id+r.owner).toLowerCase().includes(f.q.toLowerCase()))&&(!f.cat||r.cat===f.cat)&&(!f.band||band(rs(r))===f.band)&&(!f.cell||(f.cell.m==='res'?(r.rL===f.cell.L&&r.rI===f.cell.I):(r.L===f.cell.L&&r.I===f.cell.I)))).map(r=>{const bad=r.controls.filter(c=>['Fail','Not tested'].includes(by('controls',c).result)).length;
+return `<tr class="r" data-open="risk:${r.id}"><td>${r.id}</td><td>${esc(r.title)}</td><td>${r.cat}</td><td>${esc(r.owner)}</td><td>${sc(is(r))}</td><td>${sc(rs(r))}</td><td>${r.treat}</td><td>${pill(r.status)}</td><td>${r.controls.length}${bad?' '+pill(bad+' weak','bad'):''}</td></tr>`}).join('')||'<tr><td colspan="9" class="mute">No risks match.</td></tr>'}},
+controls:{t:'Control library',s:'One list of controls, reused across every framework. Record a test to update its result.',r(){const f=F.controls;
+return `<div class="card"><div class="fl"><input data-f="controls.q" placeholder="Search controls…" value="${esc(f.q)}"><select data-f="controls.res"><option value="">All results</option>${['Pass','Partial','Fail','Not tested'].map(c=>`<option ${f.res===c?'selected':''}>${c}</option>`).join('')}</select><select data-f="controls.type"><option value="">All types</option>${['Preventive','Detective','Corrective'].map(c=>`<option ${f.type===c?'selected':''}>${c}</option>`).join('')}</select></div>${tbl(['ID','Control','Type','Owner','Frequency','Last test','Next due','Result','Risks','Evidence'])}</div>`},
+rows(){const f=F.controls;return S.controls.filter(c=>(!f.q||(c.name+c.id+c.owner).toLowerCase().includes(f.q.toLowerCase()))&&(!f.res||c.result===f.res)&&(!f.type||c.type===f.type)).map(c=>{const n=nextTest(c);
+return `<tr class="r" data-open="control:${c.id}"><td>${c.id}</td><td>${esc(c.name)}</td><td>${c.type}</td><td>${esc(c.owner)}</td><td>${c.freq}</td><td>${fmt(c.last)}</td><td>${n?fmt(n)+(ctlOver(c)?' '+pill('overdue','bad'):''):'—'}</td><td>${pill(c.result,rc(c.result))}</td><td>${S.risks.filter(r=>r.controls.includes(c.id)).length}</td><td>${S.evidence.filter(e=>e.control===c.id).length}</td></tr>`}).join('')}},
+compliance:{t:'Compliance mapping',s:'Each requirement is mapped to controls. Click one to trace it to risks, policies and evidence.',r(){const f=S.frameworks.find(x=>x.id===FW),s=fwStats(f);
+return `<div class="tabs">${S.frameworks.map(x=>`<button class="${x.id===FW?'on':''}" data-act="fw" data-v="${x.id}" data-stay="1">${esc(x.short)}</button>`).join('')}</div>
+<div class="card"><h3>${esc(f.name)}</h3><div class="bar"><i style="width:${s.eff/s.t*100}%;background:var(--ok)"></i><i style="width:${s.risk/s.t*100}%;background:var(--med)"></i><i style="width:${s.gap/s.t*100}%;background:var(--bad)"></i></div><p class="sm mute">${s.eff} effective, ${s.risk} at risk (a mapped control is failing, partial or untested), ${s.gap} gaps (no control mapped), out of ${s.t}. Effective coverage ${Math.round(s.eff/s.t*100)}%.</p></div>
+<div class="card">${tbl(['Ref','Requirement','Mapped controls','Status'])}</div>`},
+rows(){const f=S.frameworks.find(x=>x.id===FW);return f.reqs.map(r=>{const[st,c]=reqState(r);return `<tr class="r" data-open="req:${f.id}|${r.id}"><td>${r.id}</td><td>${esc(r.title)}</td><td>${r.controls.map(id=>chip('control',id,'',rc(by('controls',id).result))).join('')||'<span class="mute">None</span>'}</td><td>${pill(st,c)}</td></tr>`}).join('')}},
+policies:{t:'Policies and governance',s:'Policy library with owners, review dates and staff attestation.',r(){return `<div class="card">${tbl(['ID','Policy','Owner','Version','Next review','Review status','Attested','Controls','Risks'])}</div>`},
+rows(){return S.policies.map(p=>`<tr class="r" data-open="policy:${p.id}"><td>${p.id}</td><td>${esc(p.name)}</td><td>${esc(p.owner)}</td><td>v${p.ver}</td><td>${fmt(p.review)}</td><td>${pill(polSt(p),stCls(polSt(p)))}</td><td style="min-width:110px"><div class="bar"><i style="width:${p.attest}%;background:${p.attest>=90?'var(--ok)':'var(--med)'}"></i></div><span class="sm mute">${p.attest}% of staff</span></td><td>${S.controls.filter(c=>c.policy===p.id).length}</td><td>${S.risks.filter(r=>r.policies.includes(p.id)).length}</td></tr>`).join('')}},
+audits:{t:'Audits and findings',s:'Audit programme, the findings they raise, and the actions that close them.',r(){return `<div class="card"><h3>Audit programme</h3>${tbl(['ID','Audit','Type','Framework','Date','Status','Lead','Findings'],'ta')}</div><div class="card"><h3>Findings and corrective actions</h3>${tbl(['ID','Finding','Audit','Severity','Control','Owner','Due','Status'])}</div>`},
+rows(){return S.findings.map(f=>`<tr class="r" data-open="finding:${f.id}"><td>${f.id}</td><td>${esc(f.title)}</td><td>${f.audit}</td><td>${pill(f.sev,f.sev==='Major'?'bad':f.sev==='Minor'?'warn':'')}</td><td>${f.control}</td><td>${esc(f.owner)}</td><td>${fmt(f.due)}${finOver(f)?' '+pill('overdue','bad'):''}</td><td>${pill(f.status,f.status==='Closed'?'ok':f.status==='In progress'?'warn':'')}</td></tr>`).join('')},
+after(){document.getElementById('ta').innerHTML=S.audits.map(a=>`<tr class="r" data-open="audit:${a.id}"><td>${a.id}</td><td>${esc(a.name)}</td><td>${a.type}</td><td>${a.fw}</td><td>${fmt(a.date)}</td><td>${pill(a.status,a.status==='Complete'?'ok':a.status==='In progress'?'warn':'')}</td><td>${esc(a.lead)}</td><td>${S.findings.filter(f=>f.audit===a.id).length}</td></tr>`).join('')}},
+incidents:{t:'Incidents',s:'Events and near-misses, linked to the risk that materialised and the control that failed.',r(){const f=F.incidents;return `<div class="card"><div class="fl"><select data-f="incidents.st"><option value="">All statuses</option><option ${f.st==='Investigating'?'selected':''}>Investigating</option><option ${f.st==='Closed'?'selected':''}>Closed</option></select><button class="pri" data-act="newinc">+ Log incident</button></div>${tbl(['ID','Incident','Date','Severity','Status','Risk','Control','Owner'])}</div>`},
+rows(){return S.incidents.filter(i=>!F.incidents.st||i.status===F.incidents.st).map(i=>`<tr class="r" data-open="incident:${i.id}"><td>${i.id}</td><td>${esc(i.title)}</td><td>${fmt(i.date)}</td><td>${pill(i.sev,i.sev==='High'?'bad':i.sev==='Medium'?'warn':'')}</td><td>${pill(i.status,i.status==='Closed'?'ok':'bad')}</td><td>${i.risk}</td><td>${i.control}</td><td>${esc(i.owner)}</td></tr>`).join('')}},
+vendors:{t:'Third-party risk',s:'Vendor inventory with tiering, assessment scores and certificate expiry.',r(){return `<div class="card">${tbl(['ID','Vendor','Service','Tier','Assessment score','Certification','Expires','Cert status','Last review'])}</div>`},
+rows(){return S.vendors.map(v=>`<tr class="r" data-open="vendor:${v.id}"><td>${v.id}</td><td>${esc(v.name)}</td><td>${v.service}</td><td>${pill(v.tier,v.tier==='Critical'?'bad':v.tier==='High'?'warn':'')}</td><td>${v.score==null?'—':v.score+' / 100'}</td><td>${v.cert}</td><td>${fmt(v.exp)}</td><td>${pill(certSt(v),stCls(certSt(v)))}</td><td>${fmt(v.review)}${daysTo(v.review)<-365?' '+pill('over 12 months','bad'):''}</td></tr>`).join('')}},
+evidence:{t:'Evidence repository',s:'Proof that controls operate. Each item is tied to a control and has a validity window.',r(){return `<div class="card">${tbl(['ID','Evidence','Control','Collected','Valid until','Status'])}</div>`},
+rows(){return S.evidence.map(e=>`<tr class="r" data-open="evidence:${e.id}"><td>${e.id}</td><td>${esc(e.name)}</td><td>${e.control}</td><td>${fmt(e.date)}</td><td>${fmt(e.until)}</td><td>${pill(evSt(e),stCls(evSt(e)))}</td></tr>`).join('')}},
+model:{t:'How it fits together',s:'The linked data model that makes this a system instead of a set of spreadsheets.',r(){const n=k=>S[k].length;
+return `<div class="card"><h3>The chain every record belongs to</h3><div class="flow"><span class="nd">Obligation<br><small class="mute">${S.frameworks.reduce((a,f)=>a+f.reqs.length,0)} requirements</small></span><span class="ar">→</span><span class="nd">Policy<br><small class="mute">${n('policies')}</small></span><span class="ar">→</span><span class="nd">Risk<br><small class="mute">${n('risks')}</small></span><span class="ar">→</span><span class="nd">Control<br><small class="mute">${n('controls')}</small></span><span class="ar">→</span><span class="nd">Evidence<br><small class="mute">${n('evidence')}</small></span><span class="ar">→</span><span class="nd">Audit finding<br><small class="mute">${n('findings')}</small></span></div><p class="mute">Incidents point back at the risk that happened and the control that failed. Vendors point at third-party risk. Because everything links, one control can serve several frameworks, and a failed control instantly shows which requirements and risks it weakens.</p></div>
+<div class="card"><h3>Try this</h3><ol><li>Open the <b>Control library</b>, pick <b>C-02</b> and record a <i>Pass</i>. Return to the Dashboard and watch the pass rate and ISO 27001 status change.</li><li>On <b>Compliance mapping</b>, click requirement <b>A.5.30</b> to trace it down to risks, policies and evidence.</li><li>On the <b>Risk register</b>, add a risk, then link controls to it.</li><li>Close finding <b>F-01</b> and see the overdue count drop.</li></ol></div>
+<div class="card"><h3>What this demo leaves out</h3><p class="mute">No login or roles, no saved data (it resets when you reload), no email reminders, no file uploads and no integrations. A real build adds those, and the Planning, Design and Security steps of the build plan decide how.</p></div>`}}
+};
+/* ---------- detail drawers ---------- */
+const kv=a=>`<div class="kv">${a.map(x=>`<div>${x[0]}</div><div>${x[1]}</div>`).join('')}</div>`;
+const sec=(t,h)=>`<h4>${t}</h4>${h||'<span class="mute">None</span>'}`;
+const ctlChips=ids=>ids.map(id=>chip('control',id,by('controls',id).name,rc(by('controls',id).result))).join('');
+function detail(k,id){
+if(k==='risk'){const r=by('risks',id);const inc=S.incidents.filter(i=>i.risk===id),ven=S.vendors.filter(v=>v.risk===id);
+return [r.id+' · '+r.title,kv([['Category',r.cat],['Owner',esc(r.owner)],['Inherent',sc(is(r))+` <span class="mute sm">L${r.L} × I${r.I}</span>`],['Residual',sc(rs(r))+` <span class="mute sm">L${r.rL} × I${r.rI}</span>`],['Treatment',r.treat],['Status',r.status]])+(rs(r)>=10?`<p>${pill('Above risk appetite','bad')} Needs a treatment plan.</p>`:'')+sec('Controls that mitigate it',ctlChips(r.controls))+sec('Policies',r.policies.map(p=>chip('policy',p,by('policies',p).name)).join(''))+sec('Incidents linked',inc.map(i=>chip('incident',i.id,i.title)).join(''))+sec('Vendors linked',ven.map(v=>chip('vendor',v.id,v.name)).join(''))]}
+if(k==='control'){const c=by('controls',id);const rk=S.risks.filter(r=>r.controls.includes(id)),ev=S.evidence.filter(e=>e.control===id),fi=S.findings.filter(f=>f.control===id);const rq=[];S.frameworks.forEach(f=>f.reqs.forEach(q=>{if(q.controls.includes(id))rq.push(chip('req',f.id+'|'+q.id,f.short+' '+q.id))}));
+return [c.id+' · '+c.name,kv([['Type',c.type],['Owner',esc(c.owner)],['Frequency',c.freq],['Last test',fmt(c.last)],['Next due',nextTest(c)?fmt(nextTest(c)):'—'],['Result',pill(c.result,rc(c.result))],['Policy',chip('policy',c.policy,by('policies',c.policy).name)]])+`<h4>Record a test today</h4><div class="fl"><select id="tr">${['Pass','Partial','Fail'].map(x=>`<option>${x}</option>`).join('')}</select><button class="pri" data-act="test" data-id="${id}">Save result</button></div>`+sec('Risks it mitigates',rk.map(r=>chip('risk',r.id,r.title)).join(''))+sec('Requirements it satisfies',rq.join(''))+sec('Evidence',ev.map(e=>chip('evidence',e.id,e.name,stCls(evSt(e)).replace('mute','')) ).join(''))+sec('Audit findings',fi.map(f=>chip('finding',f.id,f.title)).join(''))]}
+if(k==='policy'){const p=by('policies',id);return [p.id+' · '+p.name,kv([['Owner',esc(p.owner)],['Version','v'+p.ver],['Next review',fmt(p.review)+' '+pill(polSt(p),stCls(polSt(p)))],['Attested',p.attest+'% of staff']])+sec('Controls under this policy',ctlChips(S.controls.filter(c=>c.policy===id).map(c=>c.id)))+sec('Risks it addresses',S.risks.filter(r=>r.policies.includes(id)).map(r=>chip('risk',r.id,r.title)).join(''))]}
+if(k==='req'){const[fid,rid]=id.split('|');const f=S.frameworks.find(x=>x.id===fid),q=f.reqs.find(x=>x.id===rid),[st,c]=reqState(q);
+const rk=S.risks.filter(r=>r.controls.some(x=>q.controls.includes(x))),pol=[...new Set(q.controls.map(x=>by('controls',x).policy))],ev=S.evidence.filter(e=>q.controls.includes(e.control)),fi=S.findings.filter(x=>q.controls.includes(x.control));
+return [f.short+' '+q.id+' · '+q.title,`<p>${pill(st,c)} ${q.controls.length?'':'<span class="mute">No control is mapped. Add one or document why it does not apply.</span>'}</p>`+sec('Controls',ctlChips(q.controls))+sec('Risks those controls mitigate',rk.map(r=>chip('risk',r.id,r.title)).join(''))+sec('Policies',pol.map(p=>chip('policy',p,by('policies',p).name)).join(''))+sec('Evidence',ev.map(e=>chip('evidence',e.id,e.name)).join(''))+sec('Open findings',fi.filter(x=>x.status!=='Closed').map(x=>chip('finding',x.id,x.title)).join(''))]}
+if(k==='finding'){const f=by('findings',id),a=by('audits',f.audit);return [f.id+' · '+f.title,kv([['Audit',chip('audit',a.id,a.name)],['Severity',f.sev],['Control',chip('control',f.control,by('controls',f.control).name)],['Owner',esc(f.owner)],['Due',fmt(f.due)+(finOver(f)?' '+pill('overdue','bad'):'')],['Status',pill(f.status)]])+`<h4>Update status</h4><div class="fl">${['Open','In progress','Closed'].map(s=>`<button class="${f.status===s?'pri':''}" data-act="fstat" data-id="${id}" data-v="${s}">${s}</button>`).join('')}</div>`]}
+if(k==='audit'){const a=by('audits',id);return [a.id+' · '+a.name,kv([['Type',a.type],['Framework',a.fw],['Date',fmt(a.date)],['Status',pill(a.status)],['Lead',esc(a.lead)]])+sec('Findings',S.findings.filter(f=>f.audit===id).map(f=>chip('finding',f.id,f.title)).join(''))]}
+if(k==='incident'){const i=by('incidents',id);return [i.id+' · '+i.title,kv([['Date',fmt(i.date)],['Severity',i.sev],['Status',pill(i.status,i.status==='Closed'?'ok':'bad')],['Owner',esc(i.owner)],['Risk',chip('risk',i.risk,by('risks',i.risk).title)],['Control that failed',chip('control',i.control,by('controls',i.control).name)]])+(i.status!=='Closed'?`<h4>Action</h4><button class="pri" data-act="closeinc" data-id="${id}">Mark as closed</button>`:'')]}
+if(k==='vendor'){const v=by('vendors',id);return [v.id+' · '+v.name,kv([['Service',v.service],['Tier',v.tier],['Assessment',v.score==null?'Not assessed':v.score+' / 100'],['Certification',v.cert],['Expires',fmt(v.exp)+' '+pill(certSt(v),stCls(certSt(v)))],['Last review',fmt(v.review)],['Risk',chip('risk',v.risk,by('risks',v.risk).title)]])+sec('Related control',chip('control','C-10','Vendor due diligence and annual review'))]}
+if(k==='evidence'){const e=by('evidence',id);return [e.id+' · '+e.name,kv([['Control',chip('control',e.control,by('controls',e.control).name)],['Collected',fmt(e.date)],['Valid until',fmt(e.until)+' '+pill(evSt(e),stCls(evSt(e)))]])+'<p class="mute sm">In a live system this would be a file or a feed from the source system. Demo data has no real files.</p>']}
+return ['Not found','']}
+/* ---------- engine ---------- */
+const $=id=>document.getElementById(id);
+const NAV=[['dashboard','Dashboard'],['risks','Risk register'],['controls','Control library'],['compliance','Compliance mapping'],['policies','Policies'],['audits','Audits and findings'],['incidents','Incidents'],['vendors','Third parties'],['evidence','Evidence'],['model','How it fits together']];
+function render(){let p=(location.hash||'#dashboard').slice(1);if(!PG[p])p='dashboard';const g=PG[p];
+$('pt').textContent=g.t;$('ps').textContent=g.s;
+const badge={controls:S.controls.filter(c=>c.result==='Fail').length,audits:S.findings.filter(finOver).length,incidents:S.incidents.filter(i=>i.status!=='Closed').length};
+$('nav').innerHTML=`<div class="brand"><i>G</i>GRC Hub</div>`+NAV.map(([k,l],i)=>(i===1?'<small>Risk and control</small>':i===0?'<small>Overview</small>':i===4?'<small>Governance and assurance</small>':i===7?'<small>Ecosystem</small>':i===9?'<small>Learn</small>':'')+`<a class="${k===p?'on':''}" data-nav="${k}">${l}${badge[k]?`<b>${badge[k]}</b>`:''}</a>`).join('');
+$('pg').innerHTML=g.r();if(g.rows&&$('tb'))$('tb').innerHTML=g.rows();if(g.after)g.after()}
+const redraw=()=>{const p=(location.hash||'#dashboard').slice(1);if(PG[p]&&PG[p].rows&&$('tb'))$('tb').innerHTML=PG[p].rows()};
+function openD(k,id){const[t,h]=detail(k,id);$('layer').innerHTML=`<div class="ov" data-act="close"><div class="dr" data-stop="1"><div class="fl" style="justify-content:space-between"><span class="mute sm">${k.toUpperCase()}</span><button data-act="close">Close ✕</button></div><h2>${esc(t)}</h2>${h}</div></div>`}
+const closeL=()=>{$('layer').innerHTML=''};
+function modal(title,body,act){$('layer').innerHTML=`<div class="ov" data-act="close" style="justify-content:center"><div class="md" data-stop="1"><h2 style="margin:0 0 6px">${title}</h2>${body}<div class="fl" style="margin-top:14px"><button class="pri" data-act="${act}">Save</button><button data-act="close">Cancel</button></div></div></div>`}
+const opts=a=>a.map(x=>`<option>${esc(x)}</option>`).join(''),nums=()=>[1,2,3,4,5].map(n=>`<option>${n}</option>`).join('');
+const nid=(p,k)=>p+'-'+String(S[k].length+1).padStart(2,'0');
+document.addEventListener('click',e=>{
+const stop=e.target.closest('[data-stop]'),a=e.target.closest('[data-act]'),o=e.target.closest('[data-open]'),n=e.target.closest('[data-nav]');
+if(a&&!(stop&&a.classList.contains('ov'))&&a.dataset.act==='close'&&stop&&a===e.target.closest('.ov')&&e.target.closest('[data-stop]')){}
+if(o){const[k,id]=o.dataset.open.split(':');openD(k,id);return}
+if(n){closeL();location.hash=n.dataset.nav;if(PG[n.dataset.nav])render();return}
+if(!a)return;const d=a.dataset,x=d.act;
+if(x==='close'){if(a.classList.contains('ov')&&e.target!==a)return;closeL();return}
+if(x==='reset'){S=seed();F.risks={q:'',cat:'',band:'',cell:null};render();return}
+if(x==='hm'){HM=d.v;render();return}
+if(x==='cell'){F.risks.cell={L:+d.l,I:+d.i,m:HM};F.risks.q=F.risks.cat=F.risks.band='';if((location.hash||'#dashboard')!=='#risks')location.hash='risks';render();return}
+if(x==='clearcell'){F.risks.cell=null;render();return}
+if(x==='fw'){FW=d.v;if((location.hash||'')!=='#compliance')location.hash='compliance';render();return}
+if(x==='test'){const c=by('controls',d.id);c.result=$('tr').value;c.last=TODAY.toISOString().slice(0,10);render();openD('control',d.id);return}
+if(x==='fstat'){by('findings',d.id).status=d.v;render();openD('finding',d.id);return}
+if(x==='closeinc'){by('incidents',d.id).status='Closed';render();openD('incident',d.id);return}
+if(x==='newrisk'){modal('New risk',`<label>Title</label><input id="nt"><label>Category</label><select id="nc">${opts(['Cyber','Privacy','Operational','Financial','Compliance','Third-party','Physical'])}</select><label>Owner</label><select id="no">${opts(OWNERS)}</select><div class="fl"><div><label>Likelihood</label><select id="nl">${nums()}</select></div><div><label>Impact</label><select id="ni">${nums()}</select></div><div><label>Residual L</label><select id="nrl">${nums()}</select></div><div><label>Residual I</label><select id="nri">${nums()}</select></div></div><label>Treatment</label><select id="nr">${opts(['Mitigate','Accept','Transfer','Avoid'])}</select><label>Controls (hold Ctrl or Cmd to pick several)</label><select id="ncs" multiple size="6">${S.controls.map(c=>`<option value="${c.id}">${c.id} ${esc(c.name)}</option>`).join('')}</select>`,'saverisk');return}
+if(x==='saverisk'){const t=$('nt').value.trim();if(!t){$('nt').focus();return}const cs=[...$('ncs').selectedOptions].map(o=>o.value);
+S.risks.push({id:nid('R','risks'),title:t,cat:$('nc').value,owner:$('no').value,L:+$('nl').value,I:+$('ni').value,rL:+$('nrl').value,rI:+$('nri').value,treat:$('nr').value,status:'Open',controls:cs,policies:[...new Set(cs.map(c=>by('controls',c).policy))]});closeL();render();return}
+if(x==='newinc'){modal('Log incident',`<label>What happened</label><input id="it"><label>Severity</label><select id="is">${opts(['Low','Medium','High'])}</select><label>Risk that materialised</label><select id="ir">${S.risks.map(r=>`<option value="${r.id}">${r.id} ${esc(r.title)}</option>`).join('')}</select><label>Control that failed</label><select id="ic">${S.controls.map(c=>`<option value="${c.id}">${c.id} ${esc(c.name)}</option>`).join('')}</select><label>Owner</label><select id="io">${opts(OWNERS)}</select>`,'saveinc');return}
+if(x==='saveinc'){const t=$('it').value.trim();if(!t){$('it').focus();return}S.incidents.push({id:nid('I','incidents'),title:t,date:TODAY.toISOString().slice(0,10),sev:$('is').value,status:'Investigating',risk:$('ir').value,control:$('ic').value,owner:$('io').value});closeL();render()}
+});
+document.addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const[p,k]=f.split('.');F[p][k]=e.target.value;redraw()});
+window.addEventListener('hashchange',()=>{closeL();render()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeL()});
+render();
+</script>
+</body></html>
