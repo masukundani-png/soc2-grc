@@ -1,5 +1,8 @@
 # Small GRC (SOC 2)
 
+**Live demo:** https://masukundani-png.github.io/soc2-grc/  
+**Portfolio:** https://masukundani-png.github.io/
+
 > **Disclaimer.** This is a portfolio and learning project, not a certified or audited compliance product. Using it does not make an organisation SOC 2 compliant, and it is not legal, audit or security advice. The Trust Services Criteria titles in the seed data are short paraphrases for navigation, not the AICPA's official wording; consult the official criteria and your auditor. The project is not affiliated with or endorsed by the AICPA. The demo data (`python -m app.demo`) is entirely fictional and uses a publicly known password. It has had no independent security review, so run it only locally or on a trusted network. Provided "as is" under the MIT license, without warranty.
 
 A small, self-hosted GRC tool for a SOC 2 programme: Trust Services Criteria -> controls -> evidence, plus a risk register, policies with acknowledgement tracking, and email reminders. FastAPI, server-rendered Jinja templates and SQLite, with no JavaScript build and few dependencies. It is meant to be read: the whole app is a few thousand lines.
