@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GRC Hub (Demo)</title>
 <meta name="claude:search" content="A demo governance, risk and compliance (GRC) management app with made-up sample data. You browse a dashboard with a risk heat map, a risk register, control library, framework compliance mapping, policies, audits and findings, incidents, vendors and evidence, and open any record to see what it links to. Clean enterprise look with a left sidebar; resembles tools like Archer, OneTrust or Vanta.">
 <style>
@@ -7,8 +7,61 @@
 @media(prefers-color-scheme:dark){:root{--bg:#0f141c;--panel:#171e29;--ink:#e8edf5;--mute:#93a0b4;--line:#2a3443;--accent:#6b93ff;--accent-ink:#0b1220;--ok:#4cc380;--warn:#e3b04b;--bad:#ff7b7b;--soft:#1d2736}}
 *{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#kme-gate{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;overflow:auto;background:#05070C;color:#e2e8f0;font-family:Manrope,system-ui,sans-serif;background-image:linear-gradient(to right,rgba(56,189,248,.05) 1px,transparent 1px),linear-gradient(to bottom,rgba(56,189,248,.05) 1px,transparent 1px);background-size:32px 32px}
+#kme-gate.on{display:flex}
+#kme-gate .gh{border-bottom:1px solid rgba(30,41,59,.8);background:rgba(8,11,18,.85);backdrop-filter:blur(8px);position:sticky;top:0}
+#kme-gate .gh div{max-width:1152px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:32px}
+#kme-gate .gh b{font:600 18px Outfit,system-ui,sans-serif;letter-spacing:-.01em;white-space:nowrap}
+#kme-gate .gh a{background:#0ea5e9;color:#020617;font-size:12px;font-weight:600;padding:8px 16px;border-radius:6px;text-decoration:none;white-space:nowrap}
+#kme-gate .gm{max-width:1152px;width:100%;margin:0 auto;padding:56px 24px;display:grid;grid-template-columns:7fr 5fr;gap:48px;align-items:center;flex:1}
+@media(max-width:860px){#kme-gate .gm{grid-template-columns:1fr;gap:32px;padding:32px 20px}}
+#kme-gate .eye{font:12px "JetBrains Mono",ui-monospace,monospace;color:#38bdf8;margin-bottom:20px}
+#kme-gate h2{font:700 clamp(32px,5vw,48px)/1.08 Outfit,system-ui,sans-serif;letter-spacing:-.02em;color:#fff;margin:0}
+#kme-gate .lead{color:#94a3b8;font-size:16px;line-height:1.6;max-width:36em;margin:20px 0 0}
+#kme-gate form{max-width:384px;margin-top:32px}
+#kme-gate label{display:block;font:11px "JetBrains Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.18em;color:#94a3b8;margin:16px 0 6px}
+#kme-gate input{width:100%;height:44px;padding:0 12px;border:1px solid #1e293b;border-radius:6px;background:#0A0E17;color:#f1f5f9;font:14px Manrope,system-ui,sans-serif}
+#kme-gate :focus-visible{outline:2px solid #38bdf8;outline-offset:2px}
+#kme-gate .err{color:#fda4af;font-size:14px;margin-top:12px;min-height:20px}
+#kme-gate .go{width:100%;height:44px;margin-top:8px;border:0;border-radius:6px;background:#0ea5e9;color:#020617;font:600 14px Manrope,system-ui,sans-serif;cursor:pointer}
+#kme-gate .go:hover{background:#38bdf8}
+#kme-gate .demo{margin-top:16px;background:none;border:0;color:#38bdf8;text-decoration:underline;text-underline-offset:4px;font:14px Manrope,system-ui,sans-serif;cursor:pointer;padding:0}
+#kme-gate .accts{margin-top:32px;font-size:12px;line-height:1.7;color:#94a3b8}
+#kme-gate .accts b{font:11px "JetBrains Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.18em;color:#64748b;font-weight:400}
+#kme-gate .accts button{background:none;border:0;color:#7dd3fc;cursor:pointer;font:inherit;padding:0}
+#kme-gate .accts button:hover{text-decoration:underline}
+#kme-gate aside{position:relative;border:1px solid #1e293b;border-radius:8px;background:rgba(10,14,23,.95);padding:24px}
+#kme-gate aside i{position:absolute;width:12px;height:12px;border:0 solid #0ea5e9}
+#kme-gate aside .t{font:12px "JetBrains Mono",ui-monospace,monospace;color:#94a3b8}
+#kme-gate aside .u{font:600 14px Outfit,system-ui,sans-serif;color:#fff;margin:4px 0 16px}
+#kme-gate aside a.r{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:10px 0;border-top:1px solid #1e293b;color:#e2e8f0;font-size:14px;text-decoration:none}
+#kme-gate aside a.r span{font:11px "JetBrains Mono",ui-monospace,monospace;color:#64748b}
+#kme-gate aside .f{border-top:1px solid #1e293b;padding-top:16px;font:11px "JetBrains Mono",ui-monospace,monospace;color:#38bdf8}
 </style></head>
 <body>
+<div id="kme-gate" role="dialog" aria-modal="true" aria-labelledby="kme-gate-t">
+  <div class="gh"><div><b>KME GRC hub</b><a href="#kme-e">Sign in</a></div></div>
+  <div class="gm">
+    <section>
+      <p class="eye">&#11042; Risk &middot; Controls &middot; Evidence</p>
+      <h2 id="kme-gate-t">Risk, controls and evidence in one place.</h2>
+      <p class="lead">Link every risk to its controls, policies, audits and evidence, and see what is covered. Demo data is fictional and nothing is saved to a server.</p>
+      <form id="kme-gate-f" novalidate>
+        <label for="kme-e">Email</label><input id="kme-e" type="email" autocomplete="username">
+        <label for="kme-p">Password</label><input id="kme-p" type="password" autocomplete="current-password">
+        <div class="err" id="kme-err" role="alert"></div>
+        <button class="go" type="submit">Sign in &rarr;</button>
+      </form>
+      <button class="demo" type="button" id="kme-demo">Try the demo (no sign-in required)</button>
+      <div class="accts" id="kme-accts"></div>
+    </section>
+    <aside><i style="left:-1px;top:-1px;border-left-width:1px;border-top-width:1px"></i><i style="right:-1px;top:-1px;border-right-width:1px;border-top-width:1px"></i><i style="left:-1px;bottom:-1px;border-left-width:1px;border-bottom-width:1px"></i><i style="right:-1px;bottom:-1px;border-right-width:1px;border-bottom-width:1px"></i>
+      <p class="t">KME business suite</p><p class="u">One sign-in, every app</p><div id="kme-apps"></div>
+      <p class="f">Shared sign-in &middot; fictional demo data kept in this browser</p>
+    </aside>
+  </div>
+</div>
+
 <style>
 .app{display:grid;grid-template-columns:224px 1fr;min-height:100vh}
 nav.side{background:var(--panel);border-right:1px solid var(--line);padding:16px 10px;position:sticky;top:0;height:100vh;overflow:auto}
@@ -315,5 +368,22 @@ document.addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;co
 window.addEventListener('hashchange',()=>{closeL();render()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeL()});
 render();
+</script>
+<button id="kme-out" type="button" hidden style="position:fixed;right:16px;bottom:16px;z-index:50;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer">Sign out</button>
+<script src="/kme-suite.js"></script>
+<script>
+(function(){
+  var K=window.KmeSuite,gate=document.getElementById('kme-gate'),out=document.getElementById('kme-out');
+  if(!K){gate.classList.add('on');document.getElementById('kme-err').textContent='Sign-in could not load. Check your connection and reload.';return;}
+  var acc=document.getElementById('kme-accts');
+  acc.innerHTML='<b>Demo accounts</b><br>'+K.DEMO_ACCOUNTS.map(function(a){return '<button type="button" data-e="'+a.email+'" data-p="'+a.password+'">'+a.email+'</button> / '+a.password+' · '+a.role;}).join('<br>');
+  document.getElementById('kme-apps').innerHTML=K.SUITE_APPS.map(function(a){return '<a class="r" href="'+a.href+'">'+a.name+'<span>'+a.short+'</span></a>';}).join('');
+  acc.addEventListener('click',function(e){var b=e.target.closest('button[data-e]');if(!b)return;document.getElementById('kme-e').value=b.dataset.e;document.getElementById('kme-p').value=b.dataset.p;});
+  function sync(){var u=K.getUser();gate.classList.toggle('on',!u);out.hidden=!u;document.getElementById('kme-gate-f').inert=!!u;if(!u)setTimeout(function(){document.getElementById('kme-e').focus();},0);}
+  document.getElementById('kme-gate-f').addEventListener('submit',function(e){e.preventDefault();var u=K.signIn(document.getElementById('kme-e').value,document.getElementById('kme-p').value);document.getElementById('kme-err').textContent=u?'':'That email and password do not match a demo account.';});
+  document.getElementById('kme-demo').addEventListener('click',function(){K.signInDemo();});
+  out.addEventListener('click',function(){K.signOut();});
+  K.onSessionChange(sync);sync();
+})();
 </script>
 </body></html>
